@@ -360,6 +360,41 @@ h1 { font-size: 18px; font-weight: 700; }
 .trilho b { display: block; height: 100%; }
 .trilho b:last-child { border-radius: 0 99px 99px 0; }
 
+/* Para onde foi o dinheiro */
+.destino-item {
+  display: grid; grid-template-columns: 44px minmax(0, 1fr) 36px; gap: 14px; align-items: center;
+  padding-block: 12px; border-top: 1px solid var(--linha);
+}
+.destino-item:first-child { border-top: 0; padding-top: 0; }
+.destino-item:last-child { padding-bottom: 0; }
+.destino-icone {
+  display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px;
+  background: var(--azul-lavado); color: var(--azul);
+}
+.destino-icone svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.destino-texto { display: grid; gap: 2px; min-width: 0; }
+.destino-linha { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; min-width: 0; }
+.destino-linha strong { min-width: 0; overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.destino-linha span { flex: none; font-weight: 650; font-variant-numeric: tabular-nums; }
+.destino-texto small { color: var(--tinta-3); font-size: 13px; }
+.destino-barra { display: block; height: 4px; margin-top: 6px; overflow: hidden; border-radius: 99px; background: var(--trilho); }
+.destino-barra b { display: block; height: 100%; border-radius: 99px; background: var(--azul); }
+.destino-marcar {
+  display: grid; place-items: center; width: 36px; height: 36px; padding: 0;
+  border: 1.5px solid var(--campo-borda); border-radius: 50%; background: transparent; color: transparent; cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.destino-marcar:hover { border-color: var(--azul); color: var(--azul); }
+.destino-marcar svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.destino-marcar[aria-pressed="true"] { border-color: var(--azul); background: var(--azul); color: #ffffff; }
+.destino-item.feito .destino-linha strong, .destino-item.feito .destino-linha span { color: var(--tinta-3); }
+.destino-item.feito .destino-barra b { background: var(--tinta-3); }
+.destino-resumo { display: grid; gap: 8px; margin-bottom: 16px; padding: 14px 16px; border-radius: 16px; background: var(--plano); }
+.destino-resumo div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; font-size: 14px; }
+.destino-resumo span { color: var(--tinta-2); }
+.destino-resumo strong { font-weight: 650; font-variant-numeric: tabular-nums; }
+.destino-resumo .destino-barra { height: 6px; margin-top: 0; }
+
 /* Contas */
 .cartao-cabeca { margin-bottom: 12px; }
 .campo {
@@ -435,7 +470,7 @@ select.campo { padding-block: 6px; font-size: 13.5px; }
 #aviso button { padding: 4px 10px; border: 1px solid currentColor; border-radius: 8px; background: transparent; color: inherit; font-weight: 600; cursor: pointer; }
 
 @media (prefers-reduced-motion: reduce) {
-  .arco, .alca-ponto, .botao { transition: none; }
+  .arco, .alca-ponto, .botao, .destino-marcar { transition: none; }
 }
 @media (max-width: 980px) {
   .painel, .grade, .distribuir-corpo { grid-template-columns: minmax(0, 1fr); }
@@ -455,6 +490,8 @@ select.campo { padding-block: 6px; font-size: 13.5px; }
   .kpis > div { padding: 16px; }
 }
 @media (max-width: 480px) {
+  .destino-item { gap: 10px; }
+  .destino-linha strong { display: -webkit-box; white-space: normal; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
   .conta {
     grid-template-columns: 20px minmax(0, 1fr) 100px 30px;
     grid-template-areas: "pago nome nome remover" ". topico valor ." ". pct pct .";
@@ -485,6 +522,9 @@ select.campo { padding-block: 6px; font-size: 13.5px; }
   <div class="aviso-planilha" id="aviso-planilha" hidden>
     <p>Por enquanto, seus dados ficam só neste navegador. Conecte sua planilha para gravar tudo no Google Sheets.</p>
     <button type="button" class="botao" id="aviso-conectar">Conectar planilha</button>
+  </div>
+  <div class="aviso-planilha" id="aviso-script" hidden>
+    <p>O script da sua planilha está desatualizado e não guarda o que já foi gasto. Cole o novo Codigo.gs no Apps Script, salve e publique em Implantar &gt; Gerenciar implantações &gt; editar &gt; Nova versão.</p>
   </div>
 </div>
 
@@ -577,6 +617,15 @@ select.campo { padding-block: 6px; font-size: 13.5px; }
   </div>
 
   <aside class="coluna">
+    <section class="bloco" aria-labelledby="t-destino">
+      <div class="cabeca">
+        <h2 id="t-destino">Para onde foi o dinheiro</h2>
+        <p class="sub">Contas e sobra distribuída, da maior para a menor, em % do total. Toque no círculo para marcar o que já foi gasto.</p>
+      </div>
+      <div class="destino-resumo" id="destino-resumo" hidden></div>
+      <ul id="destino"></ul>
+    </section>
+
     <section class="bloco" id="contas" aria-labelledby="t-contas">
       <div class="cartao-cabeca">
         <h2 id="t-contas">Contas do mês</h2>
@@ -621,7 +670,7 @@ select.campo { padding-block: 6px; font-size: 13.5px; }
         <li>Apague o código de exemplo, cole o arquivo <code>Codigo.gs</code> do repositório e salve.</li>
         <li>Escolha a função <code>configurar</code>, clique em <b>Executar</b> e autorize. A chave aparece no registro de execução.</li>
         <li>Em <b>Implantar &gt; Nova implantação</b>, escolha <b>App da Web</b>, execute como <b>você</b> e dê acesso a <b>Qualquer pessoa</b>.</li>
-        <li>Copie o endereço que termina em <code>/exec</code>.</li>
+        <li>Copie o endereço que termina em <code>/exec</code>. Para achá-lo de novo, use <b>Implantar &gt; Gerenciar implantações</b>.</li>
       </ol>
     </details>
     <label for="planilha-url">Endereço do App da Web</label>
@@ -868,7 +917,7 @@ function paraPlanilha(mes) {
     contas: (mes.contas || []).map((c) => ({ id: c.id, nome: c.nome, topico: nomeDoTopico(c), valor: (c.valor || 0) / 100, pago: Boolean(c.pago) })),
   };
   if (mes.distribuicao) {
-    dados.distribuicao = mes.distribuicao.map((c) => ({ id: c.id, nome: c.nome, topico: nomeDoTopico(c), valor: (c.valor || 0) / 100, cor: c.cor }));
+    dados.distribuicao = mes.distribuicao.map((c) => ({ id: c.id, nome: c.nome, topico: nomeDoTopico(c), valor: (c.valor || 0) / 100, cor: c.cor, gasto: Boolean(c.gasto) }));
   }
   return dados;
 }
@@ -886,7 +935,7 @@ function daPlanilha(dados) {
       let cor = Number.isInteger(c.cor) && c.cor >= 0 && c.cor < MAX_CATEGORIAS && !usadas.has(c.cor) ? c.cor : -1;
       if (cor < 0) cor = [...Array(MAX_CATEGORIAS).keys()].find((i) => !usadas.has(i));
       usadas.add(cor);
-      return { id: String(c.id), nome: String(c.nome || ''), topico: topicoDaPlanilha(c.topico), valor: centavosDaPlanilha(c.valor), cor };
+      return { id: String(c.id), nome: String(c.nome || ''), topico: topicoDaPlanilha(c.topico), valor: centavosDaPlanilha(c.valor), cor, gasto: Boolean(c.gasto) };
     });
   }
   return mes;
@@ -987,8 +1036,9 @@ async function lerPlanilha() {
   if (!conexao || enviando || tempoSalvar || arrasto) return;
   ultimaLeitura = Date.now();
   try {
-    const { meses } = await chamarPlanilha({ acao: 'ler' });
-    aplicarDaPlanilha(meses || {});
+    const resposta = await chamarPlanilha({ acao: 'ler' });
+    avisarVersao(resposta);
+    aplicarDaPlanilha(resposta.meses || {});
     atualizarEstadoPlanilha('ok');
     if (temPendencias()) enviarPendentes();
     else definirSalvo(`Planilha lida às ${horaAgora()}`);
@@ -1000,8 +1050,9 @@ async function lerPlanilha() {
 
 async function conectarPlanilha(url, chave) {
   const nova = { url, chave };
-  const { meses } = await chamarPlanilha({ acao: 'ler' }, nova);
-  const remotos = meses || {};
+  const resposta = await chamarPlanilha({ acao: 'ler' }, nova);
+  avisarVersao(resposta);
+  const remotos = resposta.meses || {};
   /* Se o mesmo mês existir nos dois lugares, vale a planilha. Meses só deste navegador são enviados. */
   sincronizado = {};
   Object.keys(remotos).forEach((id) => {
@@ -1020,8 +1071,14 @@ async function conectarPlanilha(url, chave) {
   else definirSalvo(`Planilha lida às ${horaAgora()}`);
 }
 
+/** Scripts antigos não devolvem a versão e não guardam o que já foi gasto. */
+function avisarVersao(resposta) {
+  $('#aviso-script').hidden = (resposta.versao || 1) >= 2;
+}
+
 function desconectarPlanilha() {
   clearTimeout(tempoReenvio);
+  $('#aviso-script').hidden = true;
   conexao = null;
   sincronizado = {};
   try {
@@ -1030,6 +1087,21 @@ function desconectarPlanilha() {
   gravarNoNavegador();
   definirSalvo('Planilha desconectada. Os dados seguem salvos só neste navegador.');
   atualizarEstadoPlanilha('desligada');
+}
+
+/** Encontra o endereço do script no texto colado, mesmo com sobras no começo ou no fim. */
+function lerEndereco(texto) {
+  const achado = String(texto).match(/https:\/\/script\.google\.com\/[^\s"'<>]+/);
+  if (!achado) return { erro: 'Cole o endereço completo, que começa com https://script.google.com/.' };
+  const url = achado[0].split(/[?#]/)[0].replace(/\/+$/, '');
+  if (ENDERECO_PLANILHA.test(url)) return { url };
+  if (url.endsWith('/dev')) {
+    return { erro: 'Este é o endereço de teste, que termina em /dev e não funciona aqui. Em Implantar > Gerenciar implantações, copie o endereço do App da Web, que termina em /exec.' };
+  }
+  if (url.endsWith('/edit') || /\/(home|library|d)\//.test(url)) {
+    return { erro: 'Este não é o endereço do App da Web. Em Implantar > Gerenciar implantações, copie o endereço que termina em /exec.' };
+  }
+  return { erro: 'O endereço está incompleto ou não termina em /exec. Em Implantar > Gerenciar implantações, copie de novo o endereço do App da Web.' };
 }
 
 function ligarPlanilha() {
@@ -1051,11 +1123,11 @@ function ligarPlanilha() {
   });
   $('#form-planilha').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const url = $('#planilha-url').value.trim();
+    const { url, erro: erroEndereco } = lerEndereco($('#planilha-url').value);
     const chave = $('#planilha-chave').value.trim();
     const botao = $('#planilha-conectar');
     let mensagem = '';
-    if (!ENDERECO_PLANILHA.test(url)) mensagem = 'Cole o endereço do App da Web, que termina em /exec.';
+    if (erroEndereco) mensagem = erroEndereco;
     else if (!chave) mensagem = 'Cole a chave gerada pelo script.';
     erro.textContent = mensagem;
     erro.hidden = !mensagem;
@@ -1698,6 +1770,76 @@ function renderEvolucao() {
     <div class="meses-eixo">${meses}</div>`;
 }
 
+/* ---------- Para onde foi o dinheiro ---------- */
+const ICONES_TOPICO = {
+  casa: '<path d="M4 11l8-6.5 8 6.5v8a1 1 0 0 1-1 1h-4v-5.5h-6V20H5a1 1 0 0 1-1-1z"/>',
+  mercado: '<path d="M3 4.5h2.2l2.1 10a1 1 0 0 0 1 .8h8.5a1 1 0 0 0 1-.8l1.6-7H6.2"/><circle cx="9.2" cy="19.2" r="1.3"/><circle cx="16.6" cy="19.2" r="1.3"/>',
+  transporte: '<rect x="5" y="3.5" width="14" height="14" rx="2.5"/><path d="M5 11h14M8.5 20.5v-3M15.5 20.5v-3M8.5 14.5h.01M15.5 14.5h.01"/>',
+  saude: '<path d="M12 20s-7-4.3-7-9.8A4 4 0 0 1 12 7.6a4 4 0 0 1 7 2.6C19 15.7 12 20 12 20z"/>',
+  cartoes: '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 14.5h3.5"/>',
+  emprestimos: '<path d="M4 9.5h16L12 4zM6.5 9.5v7.5M10 9.5v7.5M14 9.5v7.5M17.5 9.5v7.5M4 20h16"/>',
+  lazer: '<path d="M12 4l2.3 4.7 5.2.7-3.8 3.6.9 5.1L12 15.7l-4.6 2.4.9-5.1-3.8-3.6 5.2-.7z"/>',
+  reserva: '<rect x="4" y="5" width="16" height="14" rx="2.5"/><circle cx="12" cy="12" r="3"/><path d="M12 9v.01M7 19v1.5M17 19v1.5"/>',
+};
+
+function renderDestino(r) {
+  const lista = $('#destino');
+  const resumo = $('#destino-resumo');
+  const itens = [
+    ...r.contas.map((c) => ({ ...c, origem: 'conta', feito: Boolean(c.pago) })),
+    ...r.dist.map((c) => ({ ...c, origem: 'sobra', feito: Boolean(c.gasto) })),
+  ].filter((c) => c.valor > 0).sort((a, b) => b.valor - a.valor);
+  const total = itens.reduce((a, c) => a + c.valor, 0);
+  if (!total) {
+    resumo.hidden = true;
+    lista.innerHTML = '<li class="vazio">Adicione contas ou distribua a sobra para ver para onde vai o dinheiro.</li>';
+    return;
+  }
+  const gasto = itens.filter((c) => c.feito).reduce((a, c) => a + c.valor, 0);
+  resumo.hidden = false;
+  resumo.innerHTML = `<div><span>Já gasto</span><strong>${brl(gasto)} de ${brl(total)}</strong></div>
+    <i class="destino-barra"><b style="width:${((gasto / total) * 100).toFixed(1)}%"></b></i>`;
+  lista.innerHTML = itens.map((c) => {
+    const parte = (c.valor / total) * 100;
+    const rotulo = parte < 1 ? 'menos de 1%' : `${Math.round(parte)}%`;
+    const detalhes = [`${rotulo} do total`, c.origem === 'sobra' ? 'da sobra' : '', c.feito ? 'já gasto' : ''].filter(Boolean).join(' · ');
+    return `<li class="destino-item${c.feito ? ' feito' : ''}">
+      <span class="destino-icone"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONES_TOPICO[topicoDe(c)]}</svg></span>
+      <div class="destino-texto">
+        <div class="destino-linha"><strong title="${esc(c.nome)}">${esc(c.nome)}</strong><span>${brl(c.valor)}</span></div>
+        <small>${detalhes}</small>
+        <i class="destino-barra"><b style="width:${parte.toFixed(1)}%"></b></i>
+      </div>
+      <button type="button" class="destino-marcar" data-origem="${c.origem}" data-id="${esc(c.id)}" aria-pressed="${c.feito}"
+        aria-label="${c.feito ? 'Desmarcar' : 'Marcar'} ${esc(c.nome)} como gasto" data-dica="${c.feito ? 'Desmarcar' : 'Marcar como gasto'}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4 8-9"/></svg>
+      </button>
+    </li>`;
+  }).join('');
+}
+
+function ligarDestino() {
+  $('#destino').addEventListener('click', (e) => {
+    const botao = e.target.closest('.destino-marcar');
+    if (!botao) return;
+    const { origem, id } = botao.dataset;
+    if (origem === 'conta') {
+      const conta = ((mesAtual() || {}).contas || []).find((c) => c.id === id);
+      if (!conta) return;
+      conta.pago = !conta.pago;
+      renderContas();
+    } else {
+      const categoria = distEditavel().find((c) => c.id === id);
+      if (!categoria) return;
+      categoria.gasto = !categoria.gasto;
+    }
+    renderResumo();
+    salvar();
+    const igual = [...document.querySelectorAll('#destino .destino-marcar')].find((b) => b.dataset.origem === origem && b.dataset.id === id);
+    if (igual) igual.focus();
+  });
+}
+
 /* ---------- Render geral ---------- */
 function renderResumo() {
   const r = calcular(mesAtual());
@@ -1705,6 +1847,7 @@ function renderResumo() {
   renderDistribuicao(r);
   renderRegra(r);
   renderTopicos(r);
+  renderDestino(r);
   renderEvolucao();
   atualizarLinhasDeConta(r);
   ocultarDica();
@@ -1750,6 +1893,7 @@ function irParaMes(id) {
 function ligarEventos() {
   ligarPlanilha();
   ligarDistribuicao();
+  ligarDestino();
   $('#mes-ant').addEventListener('click', () => irParaMes(somarMes(estado.atual, -1)));
   $('#mes-prox').addEventListener('click', () => irParaMes(somarMes(estado.atual, 1)));
   $('#mes-hoje').addEventListener('click', () => irParaMes(idMes()));
@@ -1832,7 +1976,7 @@ function ligarEventos() {
       const m = garantirMes();
       m.contas = origem.contas.map((c) => ({ ...c, id: novoId(), pago: false }));
       if (!m.renda) m.renda = origem.renda || 0;
-      if (origem.distribuicao) m.distribuicao = origem.distribuicao.map((c) => ({ ...c }));
+      if (origem.distribuicao) m.distribuicao = origem.distribuicao.map((c) => ({ ...c, gasto: false }));
       renderizar();
       salvar();
     }
