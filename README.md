@@ -25,7 +25,7 @@ Em um ou dois minutos, o site estará em `https://SEU-USUARIO.github.io/contas-e
 3. No topo do editor, escolha a função `configurar` e clique em **Executar**. O Google vai pedir autorização. Se aparecer o aviso de app não verificado, clique em **Avançado** e depois em **Acessar**, porque o script é seu.
 4. Copie a chave que aparece no **Registro de execução**.
 5. Clique em **Implantar > Nova implantação**. Na engrenagem, escolha **App da Web**. Em **Executar como**, escolha **Eu**. Em **Quem pode acessar**, escolha **Qualquer pessoa**. Clique em **Implantar**.
-6. Copie o endereço do App da Web, que termina em `/exec`.
+6. Copie o endereço do App da Web, que termina em `/exec`. O endereço de **Testar implantações**, que termina em `/dev`, não funciona aqui. Para achar o certo de novo, use **Implantar > Gerenciar implantações**.
 
 ## 3. Conectar a página
 
@@ -44,9 +44,9 @@ Se a planilha já tiver dados de um mês, vale o que está nela. Meses que só e
 
 ## Editar direto na planilha
 
-Você pode alterar valores nas abas `Meses`, `Contas` e `Distribuição`. A página lê a planilha ao abrir e ao voltar para a aba depois de 30 segundos. Não renomeie as abas nem mude a ordem das colunas.
+Você pode alterar valores nas abas `Meses`, `Contas` e `Distribuição`. Nas colunas `Paga` e `Gasta`, use VERDADEIRO ou FALSO. A página lê a planilha ao abrir e ao voltar para a aba depois de 30 segundos. Não renomeie as abas nem mude a ordem das colunas.
 
 ## Atualizar
 
 - **Site:** envie o novo `index.html` ao repositório. O GitHub publica sozinho.
-- **Script:** se o `Codigo.gs` mudar, cole o novo código no editor, salve e vá em **Implantar > Gerenciar implantações > editar > Nova versão**. O endereço continua o mesmo.
+- **Script:** a página avisa quando o script da planilha está desatualizado. Se o `Codigo.gs` mudar, cole o novo código no editor, salve e vá em **Implantar > Gerenciar implantações > editar > Nova versão**. O endereço continua o mesmo.

@@ -5,6 +5,9 @@
  * A chave de acesso fica nas propriedades do script, nunca neste código.
  */
 
+/** Versão lida pela página para saber se este script guarda o que já foi gasto. */
+const VERSAO = 2;
+
 const ABAS = {
   MESES: {
     nome: 'Meses',
@@ -20,7 +23,7 @@ const ABAS = {
   },
   DISTRIBUICAO: {
     nome: 'Distribuição',
-    colunas: ['Mês', 'ID', 'Nome', 'Tópico', 'Valor', 'Cor'],
+    colunas: ['Mês', 'ID', 'Nome', 'Tópico', 'Valor', 'Cor', 'Gasta'],
     texto: [1, 2, 3, 4],
     dinheiro: [5],
   },
@@ -47,7 +50,7 @@ function trocarChave() {
 
 /** Abrir o endereço no navegador confirma que o script está no ar. Não entrega dados. */
 function doGet() {
-  return responder_({ ok: true, app: 'contas-em-dia' });
+  return responder_({ ok: true, app: 'contas-em-dia', versao: VERSAO });
 }
 
 function doPost(e) {
@@ -55,10 +58,10 @@ function doPost(e) {
     const pedido = JSON.parse(e.postData.contents);
     const chave = PropertiesService.getScriptProperties().getProperty('CHAVE');
     if (!chave || pedido.chave !== chave) return responder_({ ok: false, erro: 'chave' });
-    if (pedido.acao === 'ler') return responder_({ ok: true, meses: lerMeses_() });
+    if (pedido.acao === 'ler') return responder_({ ok: true, versao: VERSAO, meses: lerMeses_() });
     if (pedido.acao === 'salvar') {
       salvarMes_(pedido.mes, pedido.dados);
-      return responder_({ ok: true });
+      return responder_({ ok: true, versao: VERSAO });
     }
     return responder_({ ok: false, erro: 'acao' });
   } catch (erro) {
@@ -100,6 +103,7 @@ function lerMeses_() {
       topico: linha[3],
       valor: linha[4],
       cor: linha[5],
+      gasto: verdadeiro_(linha[6]),
     });
   });
   return meses;
@@ -116,7 +120,7 @@ function salvarMes_(mes, dados) {
       mes, texto_(c.id), texto_(c.nome), texto_(c.topico), numero_(c.valor), c.pago === true,
     ]));
     substituirLinhas_(ABAS.DISTRIBUICAO, mes, (distribuicao || []).map((c) => [
-      mes, texto_(c.id), texto_(c.nome), texto_(c.topico), numero_(c.valor), numero_(c.cor),
+      mes, texto_(c.id), texto_(c.nome), texto_(c.topico), numero_(c.valor), numero_(c.cor), c.gasto === true,
     ]));
     SpreadsheetApp.flush();
   } finally {
@@ -148,7 +152,10 @@ function substituirLinhas_(definicao, mes, novas) {
 function obterAba_(definicao) {
   const planilha = SpreadsheetApp.getActiveSpreadsheet();
   const existente = planilha.getSheetByName(definicao.nome);
-  if (existente) return existente;
+  if (existente) {
+    garantirCabecalho_(existente, definicao);
+    return existente;
+  }
 
   const aba = planilha.insertSheet(definicao.nome);
   aba.getRange(1, 1, 1, definicao.colunas.length)
@@ -161,6 +168,18 @@ function obterAba_(definicao) {
   definicao.texto.forEach((coluna) => aba.getRange(2, coluna, linhas, 1).setNumberFormat('@'));
   definicao.dinheiro.forEach((coluna) => aba.getRange(2, coluna, linhas, 1).setNumberFormat('"R$" #,##0.00'));
   return aba;
+}
+
+/** Atualiza o cabeçalho de abas criadas por uma versão anterior do script. */
+function garantirCabecalho_(aba, definicao) {
+  const colunas = definicao.colunas.length;
+  const atual = aba.getRange(1, 1, 1, colunas).getValues()[0];
+  if (atual.every((valor, i) => valor === definicao.colunas[i])) return;
+  aba.getRange(1, 1, 1, colunas)
+    .setValues([definicao.colunas])
+    .setFontWeight('bold')
+    .setBackground('#07090f')
+    .setFontColor('#ffffff');
 }
 
 function linhas_(definicao) {
