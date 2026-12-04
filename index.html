@@ -240,6 +240,25 @@ h1 { font-size: 18px; font-weight: 700; }
 .campo-renda:focus-within { border-bottom-color: #ffffff; box-shadow: 0 1px 0 #ffffff; }
 .campo-renda:has(input[aria-invalid="true"]) { border-bottom-style: dashed; border-bottom-color: #ffffff; }
 
+/* Parcela do 13º: aparece em dezembro, logo abaixo da renda */
+.kpi-renda .decimo { display: grid; gap: 6px; margin-top: -6px; font-size: 13.5px; font-weight: 500; letter-spacing: 0; line-height: 1.35; }
+.kpi-renda :focus-visible { outline-color: #ffffff; }
+.decimo-add {
+  justify-self: start; padding: 4px 11px; border: 1px dashed rgba(255, 255, 255, 0.65); border-radius: 99px;
+  background: transparent; color: #ffffff; font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.decimo-add:hover { border-style: solid; background: rgba(255, 255, 255, 0.12); }
+.decimo-linha { display: grid; grid-template-columns: minmax(0, 1fr) 28px; align-items: center; gap: 2px 6px; }
+.decimo-linha label { grid-column: 1 / -1; color: rgba(255, 255, 255, 0.82); font-size: 12.5px; cursor: text; }
+.campo-decimo { font-size: 17px; font-weight: 600; }
+.campo-decimo span { font-size: 13px; }
+.decimo-remover {
+  width: 28px; height: 28px; padding: 0; border: 0; border-radius: 8px;
+  background: transparent; color: rgba(255, 255, 255, 0.82); font-size: 17px; line-height: 1; cursor: pointer;
+}
+.decimo-remover:hover { background: rgba(255, 255, 255, 0.14); color: #ffffff; }
+.decimo-total { color: rgba(255, 255, 255, 0.82); font-size: 12.5px; }
+
 /* Distribuir a sobra */
 .distribuir-corpo { display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: 24px 64px; align-items: center; }
 .donut { position: relative; width: 100%; max-width: 420px; margin-inline: auto; container-type: inline-size; }
@@ -561,6 +580,15 @@ select.campo { padding-block: 6px; font-size: 13.5px; }
       <div class="kpi-renda">
         <dt><label for="renda">Renda do mês</label></dt>
         <dd class="campo-renda"><span>R$</span><input id="renda" inputmode="decimal" autocomplete="off" placeholder="0,00"></dd>
+        <dd class="decimo" id="decimo" hidden>
+          <button type="button" class="decimo-add" id="decimo-add">+ Parcela do 13º</button>
+          <div class="decimo-linha" id="decimo-linha" hidden>
+            <label for="decimo-valor">Parcela do 13º</label>
+            <div class="campo-renda campo-decimo"><span>R$</span><input id="decimo-valor" inputmode="decimal" autocomplete="off" placeholder="0,00"></div>
+            <button type="button" class="decimo-remover" id="decimo-remover" aria-label="Remover a parcela do 13º" data-dica="Remover">×</button>
+          </div>
+          <small class="decimo-total" id="decimo-total" hidden></small>
+        </dd>
       </div>
       <div><dt>Total a gastar</dt><dd id="kpi-contas">R$ 0,00</dd></div>
       <div><dt>Já gasto</dt><dd id="kpi-pago">R$ 0,00</dd></div>
@@ -787,8 +815,13 @@ function distribuicaoDe(mes, sobra) {
   return mes && mes.distribuicao ? mes.distribuicao : distribuicaoPadrao(sobra);
 }
 
+const ehDezembro = (id) => id.endsWith('-12');
+
 function calcular(mes) {
-  const renda = (mes && mes.renda) || 0;
+  /* A renda do mês é o salário mais a parcela do 13º, quando houver. */
+  const salario = (mes && mes.renda) || 0;
+  const decimo = (mes && mes.decimoTerceiro) || 0;
+  const renda = salario + decimo;
   const contas = (mes && mes.contas) || [];
   const soma = (lista) => lista.reduce((a, c) => a + (c.valor || 0), 0);
   const pct = (v) => (renda > 0 ? (v / renda) * 100 : 0);
@@ -828,7 +861,7 @@ function calcular(mes) {
   else if (total + distribuido > renda || cumpridas <= 1) nivel = 'risco';
   else if (cumpridas === 3) nivel = 'saudavel';
 
-  return { renda, contas, total, pago, totalGeral, jaGasto, sobra, sobraPositiva, dist, distribuido, livre, reserva, futuro, topicos, grupos, cumpridas, nivel, pct, pctContas: pct(total), pctTudo: pct(total + distribuido), pctSobra: pct(sobra), alvoFuturo: alvo(20) };
+  return { renda, salario, decimo, contas, total, pago, totalGeral, jaGasto, sobra, sobraPositiva, dist, distribuido, livre, reserva, futuro, topicos, grupos, cumpridas, nivel, pct, pctContas: pct(total), pctTudo: pct(total + distribuido), pctSobra: pct(sobra), alvoFuturo: alvo(20) };
 }
 
 /* ---------- Estado e armazenamento ---------- */
@@ -926,6 +959,7 @@ function paraPlanilha(mes) {
     renda: (mes.renda || 0) / 100,
     contas: (mes.contas || []).map((c) => ({ id: c.id, nome: c.nome, topico: nomeDoTopico(c), valor: (c.valor || 0) / 100, pago: Boolean(c.pago) })),
   };
+  if (mes.decimoTerceiro) dados.decimoTerceiro = mes.decimoTerceiro / 100;
   if (mes.distribuicao) {
     dados.distribuicao = mes.distribuicao.map((c) => ({ id: c.id, nome: c.nome, topico: nomeDoTopico(c), valor: (c.valor || 0) / 100, cor: c.cor, gasto: Boolean(c.gasto) }));
   }
@@ -939,6 +973,8 @@ function daPlanilha(dados) {
       id: String(c.id), nome: String(c.nome || ''), topico: topicoDaPlanilha(c.topico), valor: centavosDaPlanilha(c.valor), pago: Boolean(c.pago),
     })),
   };
+  const decimo = centavosDaPlanilha(dados.decimoTerceiro);
+  if (decimo) mes.decimoTerceiro = decimo;
   if (dados.distribuicao) {
     const usadas = new Set();
     mes.distribuicao = dados.distribuicao.slice(0, MAX_CATEGORIAS).map((c) => {
@@ -1030,6 +1066,8 @@ function aplicarDaPlanilha(remotos) {
     const editadoAqui = local && canonico(local) !== sincronizado[id];
     if (editadoAqui) return;
     if (remoto) {
+      /* Script que ainda não guarda o 13º: mantém o valor deste navegador em vez de apagá-lo. */
+      if (!('decimoTerceiro' in remotos[id]) && local && local.decimoTerceiro) remoto.decimoTerceiro = local.decimoTerceiro;
       estado.meses[id] = remoto;
       sincronizado[id] = canonico(remoto);
     } else {
@@ -1205,6 +1243,23 @@ function fraseDoHeroi(r) {
   return `São ${pc(r.pctSobra)} da renda. A regra pede ${brl(r.alvoFuturo)} (20%) para o futuro, e na sua distribuição faltam ${brl(falta - Math.max(r.livre, 0))}.`;
 }
 
+/* O campo do 13º fica aberto enquanto a pessoa digita, mesmo com o valor ainda zerado. */
+let decimoAberto = false;
+
+function renderDecimo(r) {
+  const bloco = $('#decimo');
+  bloco.hidden = !(ehDezembro(estado.atual) || r.decimo > 0);
+  if (bloco.hidden) return;
+  const aberto = r.decimo > 0 || decimoAberto;
+  $('#decimo-add').hidden = aberto;
+  $('#decimo-linha').hidden = !aberto;
+  const campoEl = $('#decimo-valor');
+  if (document.activeElement !== campoEl) campoEl.value = r.decimo ? campo(r.decimo) : '';
+  const total = $('#decimo-total');
+  total.hidden = !(r.decimo > 0);
+  total.textContent = r.decimo > 0 ? `Salário + 13º: ${brl(r.renda)}` : '';
+}
+
 function renderFaixa(r) {
   $('#mes-nome').textContent = nomeMes(estado.atual);
   $('#mes-hoje').hidden = estado.atual === idMes();
@@ -1219,7 +1274,8 @@ function renderFaixa(r) {
   $('#sobra-frase').textContent = fraseDoHeroi(r);
 
   const rendaEl = $('#renda');
-  if (document.activeElement !== rendaEl) rendaEl.value = r.renda ? campo(r.renda) : '';
+  if (document.activeElement !== rendaEl) rendaEl.value = r.salario ? campo(r.salario) : '';
+  renderDecimo(r);
   $('#kpi-contas').textContent = brl(r.totalGeral);
   $('#kpi-pago').textContent = brl(r.jaGasto);
   $('#kpi-falta').textContent = brl(Math.max(r.totalGeral - r.jaGasto, 0));
@@ -1963,6 +2019,7 @@ function mostrarAviso(texto, acao) {
 /* ---------- Eventos ---------- */
 function irParaMes(id) {
   gravarPendente();
+  decimoAberto = false;
   estado.atual = id;
   renderizar();
 }
@@ -1988,6 +2045,46 @@ function ligarEventos() {
     const m = mesAtual();
     rendaEl.value = m && m.renda ? campo(m.renda) : '';
     rendaEl.removeAttribute('aria-invalid');
+  });
+
+  /* Parcela do 13º */
+  const decimoEl = $('#decimo-valor');
+  $('#decimo-add').addEventListener('click', () => {
+    decimoAberto = true;
+    renderDecimo(calcular(mesAtual()));
+    decimoEl.focus();
+  });
+  decimoEl.addEventListener('input', () => {
+    decimoAberto = true;
+    const v = paraCentavos(decimoEl.value);
+    decimoEl.setAttribute('aria-invalid', String(v === null));
+    if (v === null) return;
+    const m = garantirMes();
+    if (v) m.decimoTerceiro = v;
+    else delete m.decimoTerceiro;
+    renderResumo();
+    salvar();
+  });
+  decimoEl.addEventListener('blur', () => {
+    const m = mesAtual();
+    decimoEl.value = m && m.decimoTerceiro ? campo(m.decimoTerceiro) : '';
+    decimoEl.removeAttribute('aria-invalid');
+  });
+  $('#decimo-remover').addEventListener('click', () => {
+    const m = mesAtual();
+    const anterior = m && m.decimoTerceiro;
+    decimoAberto = false;
+    if (anterior) delete m.decimoTerceiro;
+    renderResumo();
+    $('#decimo-add').focus();
+    if (!anterior) return;
+    salvar();
+    const mes = estado.atual;
+    mostrarAviso('Parcela do 13º removida.', () => {
+      estado.meses[mes].decimoTerceiro = anterior;
+      renderResumo();
+      salvar();
+    });
   });
 
   const corpo = $('#contas-corpo');
