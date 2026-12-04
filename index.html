@@ -420,7 +420,14 @@ select.campo { padding-block: 6px; font-size: 13.5px; }
 }
 .remover:hover { background: var(--trilho); color: var(--tinta); }
 .conta.paga .conta-nome { color: var(--tinta-3); text-decoration: line-through; }
-.contas-total { display: flex; justify-content: space-between; gap: 12px; padding-block: 12px; border-top: 1px solid var(--eixo); font-weight: 600; font-variant-numeric: tabular-nums; }
+.contas-total { display: flex; justify-content: space-between; gap: 12px; padding-block: 12px 4px; border-top: 1px solid var(--eixo); font-weight: 600; font-variant-numeric: tabular-nums; }
+.contas-pago { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; padding-bottom: 12px; color: var(--tinta-2); font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.destino-repetidas {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 14px;
+  margin-bottom: 16px; padding: 12px 14px; border: 1px solid var(--azul); border-radius: 16px; font-size: 13.5px;
+}
+.destino-repetidas p { flex: 1 1 200px; min-width: 0; }
+.destino-repetidas .botao { min-height: 34px; padding: 6px 14px; }
 .contas-vazio { display: grid; gap: 10px; justify-items: start; padding-block: 12px 16px; border-top: 1px solid var(--linha); }
 #nova-conta { display: grid; grid-template-columns: minmax(0, 1fr) 110px; gap: 8px; padding-top: 12px; border-top: 1px solid var(--linha); }
 #nova-conta h3, #nova-nome, #nova-erro, #nova-conta button { grid-column: 1 / -1; }
@@ -555,9 +562,9 @@ select.campo { padding-block: 6px; font-size: 13.5px; }
         <dt><label for="renda">Renda do mês</label></dt>
         <dd class="campo-renda"><span>R$</span><input id="renda" inputmode="decimal" autocomplete="off" placeholder="0,00"></dd>
       </div>
-      <div><dt>Contas do mês</dt><dd id="kpi-contas">R$ 0,00</dd></div>
-      <div><dt>Já pago</dt><dd id="kpi-pago">R$ 0,00</dd></div>
-      <div><dt>Falta pagar</dt><dd id="kpi-falta">R$ 0,00</dd></div>
+      <div><dt>Total a gastar</dt><dd id="kpi-contas">R$ 0,00</dd></div>
+      <div><dt>Já gasto</dt><dd id="kpi-pago">R$ 0,00</dd></div>
+      <div><dt>Falta gastar</dt><dd id="kpi-falta">R$ 0,00</dd></div>
     </dl>
   </section>
 
@@ -622,6 +629,7 @@ select.campo { padding-block: 6px; font-size: 13.5px; }
         <h2 id="t-destino">Para onde foi o dinheiro</h2>
         <p class="sub">Contas e sobra distribuída, da maior para a menor, em % do total. Toque no círculo para marcar o que já foi gasto.</p>
       </div>
+      <div class="destino-repetidas" id="destino-repetidas" hidden></div>
       <div class="destino-resumo" id="destino-resumo" hidden></div>
       <ul id="destino"></ul>
     </section>
@@ -792,6 +800,8 @@ function calcular(mes) {
   const sobraPositiva = Math.max(sobra, 0);
   const dist = distribuicaoDe(mes, sobraPositiva);
   const distribuido = soma(dist);
+  const totalGeral = total + distribuido;
+  const jaGasto = pago + soma(dist.filter((c) => c.gasto));
   const livre = sobraPositiva - distribuido;
 
   const topicos = TOPICOS.map((t) => {
@@ -818,7 +828,7 @@ function calcular(mes) {
   else if (total + distribuido > renda || cumpridas <= 1) nivel = 'risco';
   else if (cumpridas === 3) nivel = 'saudavel';
 
-  return { renda, contas, total, pago, sobra, sobraPositiva, dist, distribuido, livre, reserva, futuro, topicos, grupos, cumpridas, nivel, pct, pctContas: pct(total), pctTudo: pct(total + distribuido), pctSobra: pct(sobra), alvoFuturo: alvo(20) };
+  return { renda, contas, total, pago, totalGeral, jaGasto, sobra, sobraPositiva, dist, distribuido, livre, reserva, futuro, topicos, grupos, cumpridas, nivel, pct, pctContas: pct(total), pctTudo: pct(total + distribuido), pctSobra: pct(sobra), alvoFuturo: alvo(20) };
 }
 
 /* ---------- Estado e armazenamento ---------- */
@@ -1188,6 +1198,7 @@ function seloTopico(t, r) {
 function fraseDoHeroi(r) {
   if (r.renda === 0) return 'Digite a renda do mês para ver a saúde das suas contas.';
   if (r.sobra < 0) return `As contas passam da renda em ${brl(-r.sobra)}.`;
+  if (r.livre < 0) return `Você distribuiu ${brl(-r.livre)} a mais do que sobra. Use Ajustar à sobra, em Distribuir a sobra.`;
   const falta = r.alvoFuturo - r.reserva;
   if (falta <= 0) return `São ${pc(r.pctSobra)} da renda, e a reserva de 20% já está separada.`;
   if (r.livre >= falta) return `São ${pc(r.pctSobra)} da renda. A regra pede ${brl(r.alvoFuturo)} (20%) para o futuro, e o valor ainda livre cobre esse total.`;
@@ -1209,9 +1220,9 @@ function renderFaixa(r) {
 
   const rendaEl = $('#renda');
   if (document.activeElement !== rendaEl) rendaEl.value = r.renda ? campo(r.renda) : '';
-  $('#kpi-contas').textContent = brl(r.total);
-  $('#kpi-pago').textContent = brl(r.pago);
-  $('#kpi-falta').textContent = brl(r.total - r.pago);
+  $('#kpi-contas').textContent = brl(r.totalGeral);
+  $('#kpi-pago').textContent = brl(r.jaGasto);
+  $('#kpi-falta').textContent = brl(Math.max(r.totalGeral - r.jaGasto, 0));
 
   const dominio = Math.max(100, r.pctContas);
   const fill = $('#medidor-fill');
@@ -1351,7 +1362,8 @@ function renderContas() {
       <span class="conta-pct"></span>
     </li>`).join('');
   corpo.innerHTML = `<ul id="lista-contas">${linhas}</ul>
-    <div class="contas-total"><span>Total</span><span id="contas-total"></span></div>`;
+    <div class="contas-total"><span>Total</span><span id="contas-total"></span></div>
+    <div class="contas-pago"><span>Pago</span><span id="contas-pago"></span></div>`;
   atualizarLinhasDeConta(r);
 }
 
@@ -1364,6 +1376,8 @@ function atualizarLinhasDeConta(r) {
   });
   const total = $('#contas-total');
   if (total) total.textContent = brl(r.total);
+  const pago = $('#contas-pago');
+  if (pago) pago.textContent = `${brl(r.pago)} · falta ${brl(r.total - r.pago)}`;
 }
 
 /* ---------- Distribuir a sobra ---------- */
@@ -1782,7 +1796,67 @@ const ICONES_TOPICO = {
   reserva: '<rect x="4" y="5" width="16" height="14" rx="2.5"/><circle cx="12" cy="12" r="3"/><path d="M12 9v.01M7 19v1.5M17 19v1.5"/>',
 };
 
+const normalizarNome = (nome) => String(nome || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+
+/** Categorias da sobra com o mesmo nome de uma conta do mês. */
+function repetidasDoMes(r) {
+  const nomes = new Set(r.contas.map((c) => normalizarNome(c.nome)).filter(Boolean));
+  return r.dist.filter((c) => nomes.has(normalizarNome(c.nome)));
+}
+
+/** Tira da sobra as categorias repetidas. Se a categoria estava marcada como gasta, a conta fica paga. */
+function juntarRepetidas() {
+  const m = mesAtual();
+  if (!m || !repetidasDoMes(calcular(m)).length) return null;
+  const lista = distEditavel();
+  const contasPorNome = new Map(m.contas.map((c) => [normalizarNome(c.nome), c]));
+  const mudancas = [];
+  for (let i = lista.length - 1; i >= 0; i--) {
+    const conta = contasPorNome.get(normalizarNome(lista[i].nome));
+    if (!conta) continue;
+    const [categoria] = lista.splice(i, 1);
+    mudancas.push({ categoria, indice: i, conta, pagoAntes: conta.pago });
+    if (categoria.gasto) conta.pago = true;
+  }
+  const nomes = mudancas.map((x) => x.conta.nome).reverse();
+  const texto = nomes.length === 1 ? nomes[0] : `${nomes.slice(0, -1).join(', ')} e ${nomes.at(-1)}`;
+  return {
+    texto,
+    quantos: nomes.length,
+    desfazer() {
+      mudancas.slice().reverse().forEach((x) => {
+        lista.splice(x.indice, 0, x.categoria);
+        x.conta.pago = x.pagoAntes;
+      });
+    },
+  };
+}
+
+function aplicarJuntar(juntadas) {
+  if (!juntadas) return;
+  renderizar();
+  salvar();
+  const frase = juntadas.quantos === 1 ? "saiu da sobra porque já está" : "saíram da sobra porque já estão";
+  mostrarAviso(`${juntadas.texto} ${frase} nas contas do mês.`, () => {
+    juntadas.desfazer();
+    renderizar();
+    salvar();
+  });
+}
+
+function renderRepetidas(r) {
+  const caixa = $('#destino-repetidas');
+  const repetidas = repetidasDoMes(r);
+  caixa.hidden = !repetidas.length;
+  if (!repetidas.length) return;
+  const nomes = [...new Set(repetidas.map((c) => c.nome))];
+  const texto = nomes.length === 1 ? nomes[0] : `${nomes.slice(0, -1).join(', ')} e ${nomes.at(-1)}`;
+  caixa.innerHTML = `<p><b>${esc(texto)}</b> ${nomes.length === 1 ? 'aparece' : 'aparecem'} duas vezes: nas contas do mês e na sobra distribuída.</p>
+    <button type="button" class="botao" id="juntar-repetidas">Juntar</button>`;
+}
+
 function renderDestino(r) {
+  renderRepetidas(r);
   const lista = $('#destino');
   const resumo = $('#destino-resumo');
   const itens = [
@@ -1819,6 +1893,9 @@ function renderDestino(r) {
 }
 
 function ligarDestino() {
+  $('#destino-repetidas').addEventListener('click', (e) => {
+    if (e.target.closest('#juntar-repetidas')) aplicarJuntar(juntarRepetidas());
+  });
   $('#destino').addEventListener('click', (e) => {
     const botao = e.target.closest('.destino-marcar');
     if (!botao) return;
@@ -2004,8 +2081,12 @@ function ligarEventos() {
     m.contas.push({ id: novoId(), nome, topico: $('#nova-topico').value, valor, pago: false });
     nomeEl.value = '';
     valorEl.value = '';
-    renderizar();
-    salvar();
+    const juntadas = juntarRepetidas();
+    if (juntadas) aplicarJuntar(juntadas);
+    else {
+      renderizar();
+      salvar();
+    }
     nomeEl.focus();
   });
 
