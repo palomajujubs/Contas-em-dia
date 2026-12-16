@@ -415,7 +415,7 @@ h1 { font-size: 18px; font-weight: 700; }
 .destino-resumo .destino-barra { height: 6px; margin-top: 0; }
 
 /* Contas */
-.cartao-cabeca { margin-bottom: 12px; }
+.cartao-cabeca { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
 .campo {
   width: 100%; min-width: 0; padding: 7px 10px; border: 1px solid var(--campo-borda); border-radius: 10px;
   background: var(--campo); font-size: 15px;
@@ -469,11 +469,11 @@ select.campo { padding-block: 6px; font-size: 13.5px; }
 .rodape p { max-width: 90ch; }
 
 /* Janela da planilha */
-#dialogo-planilha {
+#dialogo-planilha, #dialogo-categorias {
   width: min(540px, calc(100vw - 32px)); max-height: calc(100vh - 32px); padding: 24px; border: 1px solid var(--borda-bloco); border-radius: 22px;
   background: var(--superficie); color: var(--tinta);
 }
-#dialogo-planilha::backdrop { background: rgba(7, 9, 15, 0.6); backdrop-filter: blur(4px); }
+#dialogo-planilha::backdrop, #dialogo-categorias::backdrop { background: rgba(7, 9, 15, 0.6); backdrop-filter: blur(4px); }
 #form-planilha { display: grid; gap: 10px; }
 #form-planilha label { margin-top: 4px; font-size: 13.5px; font-weight: 600; }
 #form-planilha details { padding: 10px 14px; border-radius: 12px; background: var(--plano); font-size: 13.5px; }
@@ -483,6 +483,47 @@ select.campo { padding-block: 6px; font-size: 13.5px; }
 .dialogo-nota { color: var(--tinta-3); font-size: 12.5px; }
 .dialogo-acoes { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 6px; }
 #planilha-desconectar { margin-right: auto; }
+
+/* Tela de categorias */
+#dialogo-categorias { width: min(680px, calc(100vw - 32px)); }
+#dialogo-categorias h2:focus { outline: 0; }
+.cat-corpo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+#nova-categoria {
+  display: grid; grid-template-columns: minmax(0, 1fr) 140px 92px auto; gap: 8px; align-items: center;
+  padding: 16px; border-radius: 16px; background: var(--plano);
+}
+#nova-categoria h3, #cat-erro, .cat-sugestoes { grid-column: 1 / -1; }
+#cat-erro { font-size: 13px; font-weight: 600; }
+.cat-sugestoes { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; color: var(--tinta-2); font-size: 13px; }
+.cat-sugestoes button {
+  padding: 4px 11px; border: 1px solid var(--campo-borda); border-radius: 99px;
+  background: var(--superficie); color: var(--tinta); font-size: 13px; cursor: pointer;
+}
+.cat-sugestoes button:hover { border-color: var(--azul); }
+#cat-lista { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+.cat-grupo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.cat-grupo + .cat-grupo { padding-top: 18px; border-top: 1px solid var(--linha); }
+.cat-grupo-cab { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 14px; }
+.cat-grupo-cab h3 { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; }
+.cat-grupo-cab h3 span { color: var(--tinta-3); font-size: 13px; font-weight: 400; }
+.cat-soma { display: flex; flex-wrap: wrap; gap: 2px 10px; color: var(--tinta-2); font-size: 13px; }
+.cat-soma button { padding: 0; border: 0; background: none; color: var(--acento); font-size: 13px; font-weight: 600; text-decoration: underline; cursor: pointer; }
+.cat-grupo ul { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.cat-item {
+  display: grid; grid-template-columns: minmax(0, 1fr) 140px 92px 30px; grid-template-areas: "nome parte meta remover";
+  gap: 6px 8px; align-items: center;
+}
+.cat-item .cat-nome { grid-area: nome; font-weight: 500; }
+.cat-item .cat-parte { grid-area: parte; }
+.cat-item .cat-meta { grid-area: meta; }
+.cat-meta { display: flex; align-items: center; gap: 5px; color: var(--tinta-3); }
+.cat-meta .campo { color: var(--tinta); text-align: right; font-variant-numeric: tabular-nums; }
+#cat-aviso {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px;
+  padding: 10px 14px; border-radius: 12px; background: var(--azul-lavado); font-size: 13.5px;
+}
+.botao-mini { min-height: 34px; padding: 6px 12px; border-radius: 10px; font-size: 13px; }
+.cabeca .botao-mini { justify-self: start; margin-top: 8px; }
 
 #dica {
   position: fixed; z-index: 30; max-width: 280px; padding: 8px 10px; border-radius: 8px; pointer-events: none;
@@ -516,6 +557,10 @@ select.campo { padding-block: 6px; font-size: 13.5px; }
   .kpis > div { padding: 16px; }
 }
 @media (max-width: 480px) {
+  #nova-categoria { grid-template-columns: minmax(0, 1fr) 92px; }
+  #nova-categoria #cat-nome, #nova-categoria .botao[type="submit"] { grid-column: 1 / -1; }
+  .cat-item { grid-template-columns: minmax(0, 1fr) 92px 30px; grid-template-areas: "nome nome remover" "parte meta ."; }
+  .cat-grupo ul { gap: 18px; }
   .destino-item { gap: 10px; }
   .destino-linha strong { display: -webkit-box; white-space: normal; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
   .conta {
@@ -550,7 +595,7 @@ select.campo { padding-block: 6px; font-size: 13.5px; }
     <button type="button" class="botao" id="aviso-conectar">Conectar planilha</button>
   </div>
   <div class="aviso-planilha" id="aviso-script" hidden>
-    <p>O script da sua planilha está desatualizado e não guarda o que já foi gasto. Cole o novo Codigo.gs no Apps Script, salve e publique em Implantar &gt; Gerenciar implantações &gt; editar &gt; Nova versão.</p>
+    <p>O script da sua planilha está desatualizado e ainda não guarda as categorias nem o 13º. Cole o novo Codigo.gs no Apps Script, salve e publique em Implantar &gt; Gerenciar implantações &gt; editar &gt; Nova versão.</p>
   </div>
 </div>
 
@@ -599,7 +644,7 @@ select.campo { padding-block: 6px; font-size: 13.5px; }
   <section class="bloco" id="distribuir" aria-labelledby="t-distribuir">
     <div class="cabeca">
       <h2 id="t-distribuir">Distribuir a sobra</h2>
-      <p class="sub">Arraste os pontos do gráfico para mover dinheiro entre duas categorias, ou ajuste cada valor na lista.</p>
+      <p class="sub">Arraste os pontos do gráfico para mover dinheiro entre dois itens, ou ajuste cada valor na lista.</p>
     </div>
     <div class="distribuir-corpo">
       <div class="donut">
@@ -618,7 +663,7 @@ select.campo { padding-block: 6px; font-size: 13.5px; }
           </div>
           <div class="dist-acoes">
             <button type="button" class="botao botao-claro" id="dist-ajustar" hidden></button>
-            <button type="button" class="botao botao-claro" id="dist-nova">Nova categoria</button>
+            <button type="button" class="botao botao-claro" id="dist-nova">Novo item</button>
           </div>
         </div>
       </div>
@@ -640,7 +685,8 @@ select.campo { padding-block: 6px; font-size: 13.5px; }
     <section class="bloco" aria-labelledby="t-topicos">
       <div class="cabeca">
         <h2 id="t-topicos">Quanto deveria gastar e quanto gasta</h2>
-        <p class="sub">Cada tópico em % da sua renda, somando as contas e a sobra distribuída. A barra inteira representa 100% da renda.</p>
+        <p class="sub">Cada categoria em % da sua renda, somando as contas e a sobra distribuída. A barra inteira representa 100% da renda.</p>
+        <button type="button" class="botao botao-claro botao-mini" data-abrir-categorias>Editar categorias</button>
       </div>
       <div class="legenda">
         <span><i class="amostra" style="background:var(--deveria)"></i>Deveria</span>
@@ -665,12 +711,13 @@ select.campo { padding-block: 6px; font-size: 13.5px; }
     <section class="bloco" id="contas" aria-labelledby="t-contas">
       <div class="cartao-cabeca">
         <h2 id="t-contas">Contas do mês</h2>
+        <button type="button" class="botao botao-claro botao-mini" data-abrir-categorias>Categorias</button>
       </div>
       <div id="contas-corpo"></div>
       <form id="nova-conta" novalidate>
         <h3>Adicionar conta</h3>
         <input class="campo" id="nova-nome" aria-label="Nome da nova conta" placeholder="Ex.: Conta de luz" autocomplete="off">
-        <select class="campo" id="nova-topico" aria-label="Tópico da nova conta"></select>
+        <select class="campo" id="nova-topico" aria-label="Categoria da nova conta"></select>
         <input class="campo" id="nova-valor" aria-label="Valor da nova conta em reais" inputmode="decimal" placeholder="0,00" autocomplete="off">
         <p id="nova-erro" role="alert" hidden></p>
         <button class="botao" type="submit">Adicionar</button>
@@ -690,7 +737,7 @@ select.campo { padding-block: 6px; font-size: 13.5px; }
 
 <footer class="largura rodape">
   <div>
-    <p>A regra 50-30-20 reserva 50% da renda para o essencial, 30% para o flexível e 20% para o futuro. A divisão por tópico dentro de cada parte é um ponto de partida geral. Serve como referência de organização e não substitui a orientação de um profissional de finanças.</p>
+    <p>A regra 50-30-20 reserva 50% da renda para o essencial, 30% para o flexível e 20% para o futuro. A divisão por categoria dentro de cada parte é um ponto de partida geral, e você pode mudar em Categorias. Serve como referência de organização e não substitui a orientação de um profissional de finanças.</p>
     <p>Com a planilha conectada, os dados são gravados no seu Google Sheets, e este navegador guarda uma cópia. O endereço e a chave da planilha ficam só neste navegador e nunca vão para o GitHub.</p>
   </div>
 </footer>
@@ -723,6 +770,29 @@ select.campo { padding-block: 6px; font-size: 13.5px; }
   </form>
 </dialog>
 
+<dialog id="dialogo-categorias" aria-labelledby="t-categorias">
+  <div class="cat-corpo">
+    <div>
+      <h2 id="t-categorias" tabindex="-1" autofocus>Categorias</h2>
+      <p class="sub">Escolha em qual parte da regra 50-30-20 cada categoria entra e quanto da renda ela deveria usar. Vale para todos os meses.</p>
+    </div>
+    <form id="nova-categoria" novalidate>
+      <h3>Nova categoria</h3>
+      <input class="campo" id="cat-nome" aria-label="Nome da nova categoria" placeholder="Ex.: Pets" maxlength="40" autocomplete="off">
+      <select class="campo" id="cat-grupo" aria-label="Parte da regra da nova categoria"></select>
+      <div class="cat-meta"><input class="campo" id="cat-meta" aria-label="Quanto a nova categoria deveria usar da renda, em %" inputmode="decimal" value="5" autocomplete="off"><span>%</span></div>
+      <button class="botao" type="submit">Criar</button>
+      <p id="cat-erro" role="alert" hidden></p>
+      <div class="cat-sugestoes" id="cat-sugestoes"></div>
+    </form>
+    <div id="cat-aviso" role="status" hidden><span id="cat-aviso-texto"></span><button type="button" class="botao botao-claro botao-mini" id="cat-desfazer">Desfazer</button></div>
+    <div id="cat-lista"></div>
+    <div class="dialogo-acoes">
+      <button type="button" class="botao" id="categorias-fechar">Concluir</button>
+    </div>
+  </div>
+</dialog>
+
 <div id="dica" role="tooltip" hidden></div>
 <div id="aviso" role="status" hidden><span id="aviso-texto"></span><button type="button" id="aviso-acao">Desfazer</button></div>
 
@@ -732,19 +802,35 @@ select.campo { padding-block: 6px; font-size: 13.5px; }
 /* ---------- Padrão ---------- */
 const GRUPOS = [
   { id: 'essenciais', nome: 'Essenciais', meta: 50, cor: 'var(--s1)', tinta: 'var(--s1-tinta)' },
-  { id: 'flexiveis', nome: 'Cartões, dívidas e lazer', meta: 30, cor: 'var(--s2)', tinta: 'var(--s2-tinta)' },
+  { id: 'flexiveis', nome: 'Flexíveis', meta: 30, cor: 'var(--s2)', tinta: 'var(--s2-tinta)' },
   { id: 'futuro', nome: 'Futuro', meta: 20, cor: 'var(--s3)', tinta: 'var(--s3-tinta)' },
 ];
-const TOPICOS = [
-  { id: 'casa', nome: 'Casa', dica: 'aluguel, luz, água, internet', grupo: 'essenciais', meta: 25 },
-  { id: 'mercado', nome: 'Mercado', dica: 'compras de mercado e feira', grupo: 'essenciais', meta: 15 },
-  { id: 'transporte', nome: 'Transporte', dica: 'ônibus, combustível, aplicativo', grupo: 'essenciais', meta: 5 },
-  { id: 'saude', nome: 'Saúde', dica: 'plano, remédios, consultas', grupo: 'essenciais', meta: 5 },
-  { id: 'cartoes', nome: 'Cartões', dica: 'faturas de cartão de crédito', grupo: 'flexiveis', meta: 15 },
-  { id: 'emprestimos', nome: 'Empréstimos', dica: 'parcelas de empréstimos', grupo: 'flexiveis', meta: 5 },
-  { id: 'lazer', nome: 'Lazer e pessoal', dica: 'passeios, roupas, assinaturas', grupo: 'flexiveis', meta: 10 },
-  { id: 'reserva', nome: 'Reserva e metas', dica: 'poupança, reserva de emergência', grupo: 'futuro', meta: 20 },
+const CATEGORIAS_PADRAO = [
+  { id: 'casa', nome: 'Casa', grupo: 'essenciais', meta: 22 },
+  { id: 'mercado', nome: 'Mercado', grupo: 'essenciais', meta: 13 },
+  { id: 'transporte', nome: 'Transporte', grupo: 'essenciais', meta: 5 },
+  { id: 'saude', nome: 'Saúde', grupo: 'essenciais', meta: 5 },
+  { id: 'educacao', nome: 'Educação', grupo: 'essenciais', meta: 5 },
+  { id: 'cartoes', nome: 'Cartões', grupo: 'flexiveis', meta: 12 },
+  { id: 'emprestimos', nome: 'Empréstimos', grupo: 'flexiveis', meta: 5 },
+  { id: 'lazer', nome: 'Lazer e pessoal', grupo: 'flexiveis', meta: 8 },
+  { id: 'religiao', nome: 'Religião', grupo: 'flexiveis', meta: 5 },
+  { id: 'reserva', nome: 'Reserva e metas', grupo: 'futuro', meta: 20 },
 ];
+const DICAS_CATEGORIA = {
+  casa: 'aluguel, luz, água, internet',
+  mercado: 'compras de mercado e feira',
+  transporte: 'ônibus, combustível, aplicativo',
+  saude: 'plano, remédios, consultas',
+  educacao: 'faculdade, escola, cursos, livros',
+  cartoes: 'faturas de cartão de crédito',
+  emprestimos: 'parcelas de empréstimos',
+  lazer: 'passeios, roupas, assinaturas',
+  religiao: 'dízimo, ofertas, doações',
+  reserva: 'poupança, reserva de emergência',
+};
+/* Categorias em uso. A pessoa edita na tela Categorias. */
+const TOPICOS = CATEGORIAS_PADRAO.map((t) => ({ ...t }));
 const LIMITE_CONTAS = 80;
 const CHAVE_LOCAL = 'contas-em-dia:v1';
 const CHAVE_CONEXAO = 'contas-em-dia:planilha';
@@ -753,7 +839,7 @@ const ENDERECO_PLANILHA = /^https:\/\/script\.google\.com\/(macros\/s|a\/macros\
 /* Ponto de partida da distribuição da sobra, em % da sobra. */
 const DISTRIBUICAO_PADRAO = [
   { nome: 'Mercado e Padaria', topico: 'mercado', parte: 37.5 },
-  { nome: 'Espiritualidade', topico: 'lazer', parte: 25 },
+  { nome: 'Espiritualidade', topico: 'religiao', parte: 25 },
   { nome: 'Lazer e Passeios', topico: 'lazer', parte: 17.5 },
   { nome: 'Transporte', topico: 'transporte', parte: 13.75 },
   { nome: 'Farmácia e Extras', topico: 'saude', parte: 6.25 },
@@ -796,8 +882,13 @@ function mesCurto(id) {
 }
 
 /* ---------- Cálculo ---------- */
+/** Para onde vai um lançamento sem categoria válida. */
+function categoriaReserva() {
+  return (TOPICOS.find((t) => t.id === 'lazer') || TOPICOS.find((t) => t.grupo === 'flexiveis') || TOPICOS[0]).id;
+}
+
 function topicoDe(conta) {
-  return TOPICOS.some((t) => t.id === conta.topico) ? conta.topico : 'lazer';
+  return TOPICOS.some((t) => t.id === conta.topico) ? conta.topico : categoriaReserva();
 }
 
 /** Divide a sobra em valores redondos de R$ 10; a última categoria recebe o restante. */
@@ -815,7 +906,9 @@ function distribuicaoDe(mes, sobra) {
   return mes && mes.distribuicao ? mes.distribuicao : distribuicaoPadrao(sobra);
 }
 
-const ehDezembro = (id) => id.endsWith('-12');
+/* O 13º é pago em duas parcelas: a 1ª em novembro e a 2ª em dezembro. */
+const PARCELAS_DECIMO = { '11': '1ª parcela do 13º', '12': '2ª parcela do 13º' };
+const parcelaDoDecimo = (id) => PARCELAS_DECIMO[id.slice(5)];
 
 function calcular(mes) {
   /* A renda do mês é o salário mais a parcela do 13º, quando houver. */
@@ -889,6 +982,8 @@ let enviando = false;
 let repetirEnvio = false;
 let tempoReenvio = null;
 let ultimaLeitura = 0;
+let versaoScript = 0;
+let categoriasEditadas = false;
 
 function canonico(valor) {
   return JSON.stringify(valor, (k, x) => (x && typeof x === 'object' && !Array.isArray(x)
@@ -903,6 +998,8 @@ function carregar() {
       const salvo = JSON.parse(texto);
       estado.meses = salvo.meses || {};
       sincronizado = salvo.sincronizado || {};
+      if (Array.isArray(salvo.categorias) && salvo.categorias.length) definirCategorias(salvo.categorias);
+      categoriasEditadas = Boolean(salvo.categoriasEditadas);
     }
     const textoConexao = localStorage.getItem(CHAVE_CONEXAO);
     if (textoConexao) conexao = JSON.parse(textoConexao);
@@ -913,7 +1010,7 @@ function carregar() {
 
 function gravarNoNavegador() {
   try {
-    localStorage.setItem(CHAVE_LOCAL, JSON.stringify({ meses: estado.meses, sincronizado }));
+    localStorage.setItem(CHAVE_LOCAL, JSON.stringify({ meses: estado.meses, sincronizado, categorias: TOPICOS, categoriasEditadas }));
     return true;
   } catch (e) {
     return false;
@@ -943,9 +1040,9 @@ function gravarPendente() {
 const horaAgora = () => new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
 
 function topicoDaPlanilha(valor) {
-  const texto = String(valor || '').trim().toLowerCase();
-  const topico = TOPICOS.find((t) => t.id === texto || t.nome.toLowerCase() === texto);
-  return topico ? topico.id : 'lazer';
+  const texto = normalizarNome(valor);
+  const topico = TOPICOS.find((t) => t.id === String(valor) || normalizarNome(t.nome) === texto);
+  return topico ? topico.id : categoriaReserva();
 }
 
 function centavosDaPlanilha(valor) {
@@ -1023,7 +1120,7 @@ function atualizarEstadoPlanilha(situacao = conexao ? 'ok' : 'desligada') {
   $('#aviso-planilha').hidden = Boolean(conexao);
 }
 
-const temPendencias = () => Object.keys(estado.meses).some((id) => canonico(estado.meses[id]) !== sincronizado[id]);
+const temPendencias = () => (categoriasEditadas && versaoScript >= 3) || Object.keys(estado.meses).some((id) => canonico(estado.meses[id]) !== sincronizado[id]);
 
 async function enviarPendentes() {
   if (!conexao) return;
@@ -1037,6 +1134,11 @@ async function enviarPendentes() {
   try {
     do {
       repetirEnvio = false;
+      if (categoriasEditadas && versaoScript >= 3) {
+        const enviadas = canonico(TOPICOS);
+        await chamarPlanilha({ acao: 'salvarCategorias', categorias: categoriasParaPlanilha() });
+        if (canonico(TOPICOS) === enviadas) categoriasEditadas = false;
+      }
       for (const id of Object.keys(estado.meses)) {
         const texto = canonico(estado.meses[id]);
         if (sincronizado[id] === texto) continue;
@@ -1066,10 +1168,11 @@ function aplicarDaPlanilha(remotos) {
     const editadoAqui = local && canonico(local) !== sincronizado[id];
     if (editadoAqui) return;
     if (remoto) {
-      /* Script que ainda não guarda o 13º: mantém o valor deste navegador em vez de apagá-lo. */
-      if (!('decimoTerceiro' in remotos[id]) && local && local.decimoTerceiro) remoto.decimoTerceiro = local.decimoTerceiro;
+      /* A planilha ainda não tem o 13º deste mês: mantém o valor deste navegador em vez de apagá-lo. */
+      const decimoSoAqui = !('decimoTerceiro' in remotos[id]) && local && local.decimoTerceiro;
+      if (decimoSoAqui) remoto.decimoTerceiro = decimoSoAqui;
       estado.meses[id] = remoto;
-      sincronizado[id] = canonico(remoto);
+      sincronizado[id] = decimoSoAqui && versaoScript >= 3 ? '' : canonico(remoto);
     } else {
       delete estado.meses[id];
       delete sincronizado[id];
@@ -1086,7 +1189,9 @@ async function lerPlanilha() {
   try {
     const resposta = await chamarPlanilha({ acao: 'ler' });
     avisarVersao(resposta);
+    const mudaramCategorias = aplicarCategorias(resposta.categorias);
     aplicarDaPlanilha(resposta.meses || {});
+    if (mudaramCategorias) renderizar();
     atualizarEstadoPlanilha('ok');
     if (temPendencias()) enviarPendentes();
     else definirSalvo(`Planilha lida às ${horaAgora()}`);
@@ -1100,6 +1205,7 @@ async function conectarPlanilha(url, chave) {
   const nova = { url, chave };
   const resposta = await chamarPlanilha({ acao: 'ler' }, nova);
   avisarVersao(resposta);
+  juntarCategorias(resposta.categorias);
   const remotos = resposta.meses || {};
   /* Se o mesmo mês existir nos dois lugares, vale a planilha. Meses só deste navegador são enviados. */
   sincronizado = {};
@@ -1119,15 +1225,17 @@ async function conectarPlanilha(url, chave) {
   else definirSalvo(`Planilha lida às ${horaAgora()}`);
 }
 
-/** Scripts antigos não devolvem a versão e não guardam o que já foi gasto. */
+/** Versões do script: 2 guarda o que já foi gasto; 3 guarda também as categorias e o 13º. */
 function avisarVersao(resposta) {
-  $('#aviso-script').hidden = (resposta.versao || 1) >= 2;
+  versaoScript = resposta.versao || 1;
+  $('#aviso-script').hidden = versaoScript >= 3;
 }
 
 function desconectarPlanilha() {
   clearTimeout(tempoReenvio);
   $('#aviso-script').hidden = true;
   conexao = null;
+  versaoScript = 0;
   sincronizado = {};
   try {
     localStorage.removeItem(CHAVE_CONEXAO);
@@ -1248,8 +1356,13 @@ let decimoAberto = false;
 
 function renderDecimo(r) {
   const bloco = $('#decimo');
-  bloco.hidden = !(ehDezembro(estado.atual) || r.decimo > 0);
+  const parcela = parcelaDoDecimo(estado.atual);
+  bloco.hidden = !(parcela || r.decimo > 0);
   if (bloco.hidden) return;
+  const rotulo = parcela || 'Parcela do 13º';
+  $('#decimo-add').textContent = `+ ${rotulo}`;
+  $('#decimo-linha label').textContent = rotulo;
+  $('#decimo-remover').setAttribute('aria-label', `Remover a ${rotulo}`);
   const aberto = r.decimo > 0 || decimoAberto;
   $('#decimo-add').hidden = aberto;
   $('#decimo-linha').hidden = !aberto;
@@ -1366,7 +1479,7 @@ function renderTopicos(r) {
       } else if (t.valor > 0) {
         partes.push({ largura: `${escala(t.pct)}%`, cor: 'var(--azul)' });
       }
-      const nomes = t.itens.length ? t.itens.map((c) => c.nome).join(', ') : t.dica;
+      const nomes = t.itens.length ? t.itens.map((c) => c.nome).join(', ') : DICAS_CATEGORIA[t.id] || 'sem lançamentos neste mês';
       const dica = t.itens.length
         ? [t.nome, ...t.itens.map((c) => `${c.nome}: ${brl(c.valor)} (${pc(r.pct(c.valor))})`)].join('\n')
         : '';
@@ -1388,11 +1501,310 @@ function renderTopicos(r) {
   $('#topicos').innerHTML = blocos;
 }
 
-/* ---------- Contas ---------- */
-const opcoesTopico = GRUPOS.map((g) => `<optgroup label="${esc(g.nome)}">${
-  TOPICOS.filter((t) => t.grupo === g.id).map((t) => `<option value="${t.id}">${esc(t.nome)}</option>`).join('')
-}</optgroup>`).join('');
+/* ---------- Categorias ---------- */
+const CRIAR_CATEGORIA = '__criar__';
+const MAX_LISTA_CATEGORIAS = 40;
+const SUGESTOES_CATEGORIA = [
+  { nome: 'Filhos', grupo: 'essenciais', meta: 5 },
+  { nome: 'Pets', grupo: 'essenciais', meta: 3 },
+  { nome: 'Roupas', grupo: 'flexiveis', meta: 3 },
+  { nome: 'Beleza', grupo: 'flexiveis', meta: 3 },
+  { nome: 'Assinaturas', grupo: 'flexiveis', meta: 2 },
+  { nome: 'Presentes', grupo: 'flexiveis', meta: 2 },
+  { nome: 'Viagem', grupo: 'futuro', meta: 5 },
+  { nome: 'Investimentos', grupo: 'futuro', meta: 10 },
+];
+let aoCriarCategoria = null;
+let desfazerCategoria = null;
 
+const umaCasa = (n) => Math.round(n * 10) / 10;
+const metaTexto = (n) => String(umaCasa(n)).replace('.', ',');
+
+/** Lê uma porcentagem como 5, 7,5 ou 7.5%. Vazio vale 0. Devolve null se inválida. */
+function lerMeta(texto) {
+  const s = String(texto).replace(/[%\s]/g, '').replace(',', '.');
+  if (!s) return 0;
+  if (!/^\d{1,3}(\.\d+)?$/.test(s) || Number(s) > 100) return null;
+  return umaCasa(Number(s));
+}
+
+function opcoesTopico(escolhida) {
+  const grupos = GRUPOS.map((g) => {
+    const opcoes = TOPICOS.filter((t) => t.grupo === g.id)
+      .map((t) => `<option value="${esc(t.id)}"${t.id === escolhida ? ' selected' : ''}>${esc(t.nome)}</option>`).join('');
+    return opcoes ? `<optgroup label="${esc(g.nome)}">${opcoes}</optgroup>` : '';
+  }).join('');
+  return `${grupos}<option value="${CRIAR_CATEGORIA}">+ Criar categoria…</option>`;
+}
+
+function atualizarSelectNovaConta() {
+  const select = $('#nova-topico');
+  const atual = select.value;
+  select.innerHTML = opcoesTopico();
+  select.value = TOPICOS.some((t) => t.id === atual) ? atual : TOPICOS[0].id;
+}
+
+function definirCategorias(lista) {
+  TOPICOS.splice(0, TOPICOS.length, ...lista.map((t) => ({ id: t.id, nome: t.nome, grupo: t.grupo, meta: t.meta })));
+}
+
+/* Troca com a planilha */
+function categoriasParaPlanilha() {
+  return TOPICOS.map((t) => ({ id: t.id, nome: t.nome, parte: GRUPOS.find((g) => g.id === t.grupo).nome, meta: t.meta }));
+}
+
+function categoriasDaPlanilha(lista) {
+  const ids = new Set();
+  const nomes = new Set();
+  return (Array.isArray(lista) ? lista : []).map((c) => {
+    const nome = String(c.nome || '').trim().slice(0, 40);
+    const parte = normalizarNome(c.parte);
+    const grupo = parte.startsWith('essenc') ? 'essenciais' : parte.startsWith('futur') ? 'futuro' : 'flexiveis';
+    const id = String(c.id || '').trim() || `nome-${normalizarNome(nome).replace(/[^a-z0-9]+/g, '-')}`;
+    return { id, nome, grupo, meta: lerMeta(c.meta) || 0 };
+  }).filter((c) => {
+    const nome = normalizarNome(c.nome);
+    if (!nome || ids.has(c.id) || nomes.has(nome)) return false;
+    ids.add(c.id);
+    nomes.add(nome);
+    return true;
+  });
+}
+
+/** Aplica as categorias lidas da planilha. Devolve true se alguma mudou. */
+function aplicarCategorias(lista) {
+  if (versaoScript < 3 || categoriasEditadas) return false;
+  const remotas = categoriasDaPlanilha(lista);
+  if (!remotas.length) {
+    /* Aba nova e vazia: envia as categorias deste navegador. */
+    categoriasEditadas = true;
+    return false;
+  }
+  const antes = canonico(TOPICOS);
+  definirCategorias(remotas);
+  if ($('#dialogo-categorias').open) renderCategorias();
+  return antes !== canonico(TOPICOS);
+}
+
+/** Ao conectar, junta as categorias da planilha com as que só existem neste navegador. */
+function juntarCategorias(lista) {
+  if (versaoScript < 3) return;
+  const remotas = categoriasDaPlanilha(lista);
+  const soAqui = remotas.length ? TOPICOS.filter((t) => !remotas.some((r) => r.id === t.id || normalizarNome(r.nome) === normalizarNome(t.nome))) : TOPICOS.slice();
+  /* Com a planilha já preenchida, as categorias padrão que faltam lá foram removidas de propósito. */
+  const novas = remotas.length ? soAqui.filter((t) => !CATEGORIAS_PADRAO.some((p) => p.id === t.id)) : soAqui;
+  definirCategorias([...remotas, ...novas]);
+  categoriasEditadas = novas.length > 0;
+}
+
+/* Tela de categorias */
+function avisoCategoria(texto, desfazer = null) {
+  desfazerCategoria = desfazer;
+  const caixa = $('#cat-aviso');
+  caixa.hidden = !texto;
+  $('#cat-aviso-texto').textContent = texto || '';
+  $('#cat-desfazer').hidden = !desfazer;
+}
+
+function categoriasMudaram() {
+  categoriasEditadas = true;
+  renderizar();
+  atualizarSomasCategorias();
+  salvar();
+}
+
+function atualizarSomasCategorias() {
+  document.querySelectorAll('#cat-lista .cat-grupo').forEach((bloco) => {
+    const g = GRUPOS.find((x) => x.id === bloco.dataset.grupo);
+    const soma = umaCasa(TOPICOS.filter((t) => t.grupo === g.id).reduce((a, t) => a + t.meta, 0));
+    const dif = umaCasa(soma - g.meta);
+    const situacao = dif > 0 ? `, ${metaTexto(dif)}% a mais` : dif < 0 ? `, faltam ${metaTexto(-dif)}%` : '';
+    bloco.querySelector('.cat-soma').innerHTML = `<span>Soma: ${metaTexto(soma)}%${situacao}</span>${dif ? `<button type="button" data-ajustar="${g.id}">Ajustar para ${g.meta}%</button>` : ''}`;
+  });
+}
+
+function renderSugestoes() {
+  const livres = SUGESTOES_CATEGORIA.filter((s) => !TOPICOS.some((t) => normalizarNome(t.nome) === normalizarNome(s.nome)));
+  $('#cat-sugestoes').hidden = !livres.length;
+  $('#cat-sugestoes').innerHTML = `<span>Sugestões:</span>${livres.map((s) => `<button type="button" data-sugestao="${esc(s.nome)}">+ ${esc(s.nome)}</button>`).join('')}`;
+}
+
+function renderCategorias() {
+  const partes = (escolhida) => GRUPOS.map((g) => `<option value="${g.id}"${g.id === escolhida ? ' selected' : ''}>${esc(g.nome)}</option>`).join('');
+  $('#cat-lista').innerHTML = GRUPOS.map((g) => {
+    const itens = TOPICOS.filter((t) => t.grupo === g.id).map((t) => {
+      const nome = esc(t.nome);
+      return `<li class="cat-item" data-id="${esc(t.id)}">
+        <input class="campo cat-nome" aria-label="Nome da categoria" value="${nome}" maxlength="40" autocomplete="off">
+        <select class="campo cat-parte" aria-label="Parte da regra de ${nome}">${partes(t.grupo)}</select>
+        <div class="cat-meta"><input class="campo" aria-label="Quanto ${nome} deveria usar da renda, em %" inputmode="decimal" value="${metaTexto(t.meta)}" autocomplete="off"><span>%</span></div>
+        <button type="button" class="remover" aria-label="Remover ${nome}">×</button>
+      </li>`;
+    }).join('');
+    return `<section class="cat-grupo" data-grupo="${g.id}">
+      <div class="cat-grupo-cab">
+        <h3><i class="amostra" style="background:${g.cor}"></i>${esc(g.nome)} <span>${g.id === 'futuro' ? 'pelo menos' : 'até'} ${g.meta}% da renda</span></h3>
+        <div class="cat-soma"></div>
+      </div>
+      <ul>${itens}</ul>
+    </section>`;
+  }).join('');
+  atualizarSomasCategorias();
+  renderSugestoes();
+}
+
+function abrirCategorias(aoCriar = null) {
+  aoCriarCategoria = aoCriar;
+  $('#cat-nome').value = '';
+  $('#cat-meta').value = '5';
+  $('#cat-erro').hidden = true;
+  avisoCategoria('');
+  renderCategorias();
+  $('#dialogo-categorias').showModal();
+  if (aoCriar) $('#cat-nome').focus();
+}
+
+/** Cria a categoria e devolve uma mensagem de erro, ou vazio se deu certo. */
+function criarCategoria(nome, grupo, meta) {
+  if (!nome) return 'Escreva o nome da categoria.';
+  const igual = TOPICOS.find((t) => normalizarNome(t.nome) === normalizarNome(nome));
+  if (igual) return `A categoria ${igual.nome} já existe.`;
+  if (meta === null) return 'Digite a porcentagem como 5 ou 7,5.';
+  if (TOPICOS.length >= MAX_LISTA_CATEGORIAS) return `O limite é de ${MAX_LISTA_CATEGORIAS} categorias.`;
+  const id = `t${novoId()}`;
+  TOPICOS.push({ id, nome, grupo, meta });
+  categoriasMudaram();
+  if (aoCriarCategoria) {
+    aoCriarCategoria(id);
+    renderizar();
+    $('#dialogo-categorias').close();
+    return '';
+  }
+  renderCategorias();
+  avisoCategoria(`${nome} foi criada em ${GRUPOS.find((g) => g.id === grupo).nome}.`);
+  return '';
+}
+
+function removerCategoria(id) {
+  const t = TOPICOS.find((x) => x.id === id);
+  const destino = TOPICOS.find((x) => x.grupo === t.grupo && x.id !== id);
+  if (!destino) {
+    avisoCategoria('Cada parte da regra precisa de pelo menos uma categoria.');
+    return;
+  }
+  const antes = { categorias: TOPICOS.map((x) => ({ ...x })), meses: JSON.parse(JSON.stringify(estado.meses)) };
+  let movidos = 0;
+  Object.values(estado.meses).forEach((m) => {
+    [...(m.contas || []), ...(m.distribuicao || [])].forEach((c) => {
+      if (c.topico !== id) return;
+      c.topico = destino.id;
+      movidos += 1;
+    });
+  });
+  TOPICOS.splice(TOPICOS.indexOf(t), 1);
+  renderCategorias();
+  categoriasMudaram();
+  const mudanca = movidos ? ` ${movidos === 1 ? '1 lançamento foi' : `${movidos} lançamentos foram`} para ${destino.nome}.` : '';
+  avisoCategoria(`${t.nome} foi removida.${mudanca}`, () => {
+    definirCategorias(antes.categorias);
+    estado.meses = antes.meses;
+    renderCategorias();
+    categoriasMudaram();
+    avisoCategoria('');
+  });
+}
+
+/** Muda as porcentagens na mesma proporção até a parte somar o que a regra pede. */
+function ajustarMetas(grupo) {
+  const g = GRUPOS.find((x) => x.id === grupo);
+  const lista = TOPICOS.filter((t) => t.grupo === grupo);
+  const soma = lista.reduce((a, t) => a + t.meta, 0);
+  lista.forEach((t) => { t.meta = umaCasa(soma ? (t.meta / soma) * g.meta : g.meta / lista.length); });
+  const maior = lista.reduce((a, t) => (t.meta > a.meta ? t : a));
+  maior.meta = umaCasa(maior.meta + g.meta - lista.reduce((a, t) => a + t.meta, 0));
+  renderCategorias();
+  categoriasMudaram();
+}
+
+function editarCategoria(campoEl) {
+  const t = TOPICOS.find((x) => x.id === campoEl.closest('.cat-item').dataset.id);
+  if (campoEl.classList.contains('cat-nome')) {
+    const nome = campoEl.value.trim();
+    const igual = TOPICOS.find((x) => x !== t && normalizarNome(x.nome) === normalizarNome(nome));
+    if (!nome || igual) {
+      campoEl.value = t.nome;
+      avisoCategoria(igual ? `A categoria ${igual.nome} já existe.` : 'A categoria precisa de um nome.');
+      return;
+    }
+    if (nome === t.nome) return;
+    t.nome = nome;
+    /* A planilha guarda o nome da categoria em cada conta, então os meses são enviados de novo. */
+    sincronizado = {};
+  } else if (campoEl.classList.contains('cat-parte')) {
+    if (!TOPICOS.some((x) => x.grupo === t.grupo && x !== t)) {
+      campoEl.value = t.grupo;
+      avisoCategoria('Cada parte da regra precisa de pelo menos uma categoria.');
+      return;
+    }
+    t.grupo = campoEl.value;
+    renderCategorias();
+  } else {
+    const meta = lerMeta(campoEl.value);
+    if (meta !== null) t.meta = meta;
+    campoEl.value = metaTexto(t.meta);
+    if (meta === null) {
+      avisoCategoria('Digite a porcentagem como 5 ou 7,5.');
+      return;
+    }
+  }
+  avisoCategoria('');
+  categoriasMudaram();
+}
+
+function ligarCategorias() {
+  const dialogo = $('#dialogo-categorias');
+  $('#cat-grupo').innerHTML = GRUPOS.map((g) => `<option value="${g.id}">${esc(g.nome)}</option>`).join('');
+  document.querySelectorAll('[data-abrir-categorias]').forEach((b) => b.addEventListener('click', () => abrirCategorias()));
+  $('#categorias-fechar').addEventListener('click', () => dialogo.close());
+  dialogo.addEventListener('close', () => { aoCriarCategoria = null; });
+
+  $('#nova-categoria').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const mensagem = criarCategoria($('#cat-nome').value.trim(), $('#cat-grupo').value, lerMeta($('#cat-meta').value));
+    $('#cat-erro').textContent = mensagem;
+    $('#cat-erro').hidden = !mensagem;
+    if (mensagem) return;
+    $('#cat-nome').value = '';
+    $('#cat-meta').value = '5';
+  });
+  $('#cat-sugestoes').addEventListener('click', (e) => {
+    const sugestao = SUGESTOES_CATEGORIA.find((s) => s.nome === e.target.dataset.sugestao);
+    if (sugestao) criarCategoria(sugestao.nome, sugestao.grupo, sugestao.meta);
+  });
+
+  const lista = $('#cat-lista');
+  lista.addEventListener('change', (e) => editarCategoria(e.target));
+  lista.addEventListener('click', (e) => {
+    if (e.target.dataset.ajustar) ajustarMetas(e.target.dataset.ajustar);
+    else if (e.target.classList.contains('remover')) removerCategoria(e.target.closest('.cat-item').dataset.id);
+  });
+  $('#cat-desfazer').addEventListener('click', () => { if (desfazerCategoria) desfazerCategoria(); });
+
+  const nova = $('#nova-topico');
+  nova.addEventListener('change', () => {
+    if (nova.value !== CRIAR_CATEGORIA) {
+      nova.dataset.anterior = nova.value;
+      return;
+    }
+    nova.value = TOPICOS.some((t) => t.id === nova.dataset.anterior) ? nova.dataset.anterior : TOPICOS[0].id;
+    abrirCategorias((id) => {
+      nova.value = id;
+      nova.dataset.anterior = id;
+    });
+  });
+}
+
+/* ---------- Contas ---------- */
 function mesAnteriorComContas() {
   return Object.keys(estado.meses).filter((id) => id < estado.atual && (estado.meses[id].contas || []).length).sort().pop();
 }
@@ -1414,7 +1826,7 @@ function renderContas() {
       <input class="campo conta-nome" id="nome-${esc(c.id)}" aria-label="Nome da conta" value="${esc(c.nome)}" autocomplete="off">
       <input class="campo conta-valor" id="valor-${esc(c.id)}" aria-label="Valor de ${esc(c.nome)} em reais" inputmode="decimal" value="${campo(c.valor || 0)}" autocomplete="off">
       <button type="button" class="remover" aria-label="Remover ${esc(c.nome)}" data-dica="Remover">×</button>
-      <select class="campo conta-topico" id="topico-${esc(c.id)}" aria-label="Tópico de ${esc(c.nome)}">${opcoesTopico.replace(`value="${topicoDe(c)}"`, `value="${topicoDe(c)}" selected`)}</select>
+      <select class="campo conta-topico" id="topico-${esc(c.id)}" aria-label="Categoria de ${esc(c.nome)}">${opcoesTopico(topicoDe(c))}</select>
       <span class="conta-pct"></span>
     </li>`).join('');
   corpo.innerHTML = `<ul id="lista-contas">${linhas}</ul>
@@ -1562,10 +1974,10 @@ function renderDistLista() {
     const topico = topicoDe(c);
     return `<li class="dist-item" data-id="${id}" data-cat="${id}" style="--cor:var(--c${c.cor})">
       <i class="dist-ponto"></i>
-      <input class="dist-nome" id="dnome-${id}" aria-label="Nome da categoria" value="${nome}" autocomplete="off">
+      <input class="dist-nome" id="dnome-${id}" aria-label="Nome do item" value="${nome}" autocomplete="off">
       <input class="campo dist-valor" id="dvalor-${id}" aria-label="Valor de ${nome} em reais" inputmode="decimal" autocomplete="off">
       <button type="button" class="remover" aria-label="Remover ${nome}" data-dica="Remover">×</button>
-      <select class="dist-topico" id="dtopico-${id}" aria-label="Tópico de ${nome}">${opcoesTopico.replace(`value="${topico}"`, `value="${topico}" selected`)}</select>
+      <select class="dist-topico" id="dtopico-${id}" aria-label="Categoria de ${nome}">${opcoesTopico(topico)}</select>
       <span class="dist-pct"></span>
       <input type="range" class="dist-faixa" id="dfaixa-${id}" aria-label="Ajustar ${nome}" min="0" step="100">
     </li>`;
@@ -1605,7 +2017,7 @@ function renderResumoDist(r) {
   ajustar.textContent = r.livre > 0 ? 'Distribuir o restante' : 'Ajustar à sobra';
   const nova = $('#dist-nova');
   nova.disabled = r.dist.length >= MAX_CATEGORIAS;
-  nova.title = nova.disabled ? `Limite de ${MAX_CATEGORIAS} categorias` : '';
+  nova.title = nova.disabled ? `Limite de ${MAX_CATEGORIAS} itens` : '';
 }
 
 function renderDistribuicao(r = calcular(mesAtual())) {
@@ -1694,8 +2106,15 @@ function ligarDistribuicao() {
   });
   lista.addEventListener('change', (e) => {
     const classes = e.target.classList;
-    if (classes.contains('dist-topico')) categoriaDo(e.target).topico = e.target.value;
-    else if (!classes.contains('dist-faixa')) return;
+    if (classes.contains('dist-topico')) {
+      const item = categoriaDo(e.target);
+      if (e.target.value === CRIAR_CATEGORIA) {
+        e.target.value = topicoDe(item);
+        abrirCategorias((id) => { item.topico = id; });
+        return;
+      }
+      item.topico = e.target.value;
+    } else if (!classes.contains('dist-faixa')) return;
     renderResumo();
     salvar();
   });
@@ -1733,7 +2152,7 @@ function ligarDistribuicao() {
     if (categorias.length >= MAX_CATEGORIAS) return;
     const usadas = new Set(categorias.map((c) => c.cor));
     const cor = [...Array(MAX_CATEGORIAS).keys()].find((i) => !usadas.has(i));
-    const c = { id: novoId(), nome: 'Nova categoria', topico: 'lazer', valor: 0, cor };
+    const c = { id: novoId(), nome: 'Novo item', topico: categoriaReserva(), valor: 0, cor };
     categorias.push(c);
     renderDistLista();
     renderResumo();
@@ -1849,8 +2268,12 @@ const ICONES_TOPICO = {
   cartoes: '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 14.5h3.5"/>',
   emprestimos: '<path d="M4 9.5h16L12 4zM6.5 9.5v7.5M10 9.5v7.5M14 9.5v7.5M17.5 9.5v7.5M4 20h16"/>',
   lazer: '<path d="M12 4l2.3 4.7 5.2.7-3.8 3.6.9 5.1L12 15.7l-4.6 2.4.9-5.1-3.8-3.6 5.2-.7z"/>',
+  educacao: '<path d="M3 9.5L12 5l9 4.5-9 4.5z"/><path d="M7 11.7V16c1.4 1.2 3.1 1.8 5 1.8s3.6-.6 5-1.8v-4.3M21 9.5V14"/>',
+  religiao: '<path d="M9 11.5h6V20H9zM7 20h10M12 11.5V9.5"/><path d="M12 3.5c1.6 1.6 2.1 2.6 2.1 3.5a2.1 2.1 0 0 1-4.2 0c0-.9.5-1.9 2.1-3.5z"/>',
   reserva: '<rect x="4" y="5" width="16" height="14" rx="2.5"/><circle cx="12" cy="12" r="3"/><path d="M12 9v.01M7 19v1.5M17 19v1.5"/>',
 };
+
+const ICONE_CATEGORIA = '<path d="M4 5.5V11l8.6 8.6a1.5 1.5 0 0 0 2.1 0l4.9-4.9a1.5 1.5 0 0 0 0-2.1L11 4H5.5A1.5 1.5 0 0 0 4 5.5z"/><path d="M8 8h.01"/>';
 
 const normalizarNome = (nome) => String(nome || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
 
@@ -1934,7 +2357,7 @@ function renderDestino(r) {
     const rotulo = parte < 1 ? 'menos de 1%' : `${Math.round(parte)}%`;
     const detalhes = [`${rotulo} do total`, c.origem === 'sobra' ? 'da sobra' : '', c.feito ? 'já gasto' : ''].filter(Boolean).join(' · ');
     return `<li class="destino-item${c.feito ? ' feito' : ''}">
-      <span class="destino-icone"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONES_TOPICO[topicoDe(c)]}</svg></span>
+      <span class="destino-icone"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONES_TOPICO[topicoDe(c)] || ICONE_CATEGORIA}</svg></span>
       <div class="destino-texto">
         <div class="destino-linha"><strong title="${esc(c.nome)}">${esc(c.nome)}</strong><span>${brl(c.valor)}</span></div>
         <small>${detalhes}</small>
@@ -1986,6 +2409,7 @@ function renderResumo() {
   ocultarDica();
 }
 function renderizar() {
+  atualizarSelectNovaConta();
   renderContas();
   renderDistLista();
   renderResumo();
@@ -2028,6 +2452,7 @@ function ligarEventos() {
   ligarPlanilha();
   ligarDistribuicao();
   ligarDestino();
+  ligarCategorias();
   $('#mes-ant').addEventListener('click', () => irParaMes(somarMes(estado.atual, -1)));
   $('#mes-prox').addEventListener('click', () => irParaMes(somarMes(estado.atual, 1)));
   $('#mes-hoje').addEventListener('click', () => irParaMes(idMes()));
@@ -2080,7 +2505,7 @@ function ligarEventos() {
     if (!anterior) return;
     salvar();
     const mes = estado.atual;
-    mostrarAviso('Parcela do 13º removida.', () => {
+    mostrarAviso(`${parcelaDoDecimo(mes) || 'Parcela do 13º'} removida.`, () => {
       estado.meses[mes].decimoTerceiro = anterior;
       renderResumo();
       salvar();
@@ -2113,6 +2538,11 @@ function ligarEventos() {
     const c = contaDo(e.target);
     if (!c) return;
     if (e.target.classList.contains('conta-topico')) {
+      if (e.target.value === CRIAR_CATEGORIA) {
+        e.target.value = topicoDe(c);
+        abrirCategorias((id) => { c.topico = id; });
+        return;
+      }
       c.topico = e.target.value;
     } else if (e.target.classList.contains('conta-pago')) {
       c.pago = e.target.checked;
@@ -2156,7 +2586,6 @@ function ligarEventos() {
     }
   });
 
-  $('#nova-topico').innerHTML = opcoesTopico;
   $('#nova-conta').addEventListener('submit', (e) => {
     e.preventDefault();
     const nomeEl = $('#nova-nome');

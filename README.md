@@ -4,7 +4,7 @@ Controle mensal de renda e contas, com gráficos em % que comparam o que você g
 
 ## Onde ficam os dados
 
-- **Planilha do Google:** guarda renda, contas e distribuição da sobra, nas abas `Meses`, `Contas` e `Distribuição`.
+- **Planilha do Google:** guarda renda, 13º, contas, distribuição da sobra e categorias, nas abas `Meses`, `Contas`, `Distribuição` e `Categorias`.
 - **Navegador:** guarda uma cópia para abrir rápido e não perder edições feitas sem internet. Ela é enviada à planilha quando a conexão volta.
 - **GitHub:** guarda só o código. O site é público, mas nenhum valor seu fica nele.
 
@@ -36,6 +36,14 @@ Repita este passo uma vez em cada navegador e aparelho que for usar. O endereço
 
 Se a planilha já tiver dados de um mês, vale o que está nela. Meses que só existem no navegador são enviados para a planilha.
 
+## Categorias
+
+Clique em **Categorias**, em **Contas do mês**, ou em **Editar categorias**, em **Quanto deveria gastar e quanto gasta**. Também dá para escolher **+ Criar categoria…** na lista de categorias de uma conta.
+
+- Cada categoria entra em uma parte da regra: Essenciais (50%), Flexíveis (30%) ou Futuro (20%).
+- A porcentagem diz quanto da renda a categoria deveria usar. Se a soma de uma parte não bater com a regra, use **Ajustar**.
+- Ao remover uma categoria, os lançamentos dela vão para outra da mesma parte.
+
 ## Segurança
 
 - "Qualquer pessoa" significa que o endereço responde sem login do Google, mas nada é lido nem gravado sem a chave. Trate o endereço e a chave como uma senha.
@@ -44,7 +52,7 @@ Se a planilha já tiver dados de um mês, vale o que está nela. Meses que só e
 
 ## Editar direto na planilha
 
-Você pode alterar valores nas abas `Meses`, `Contas` e `Distribuição`. Nas colunas `Paga` e `Gasta`, use VERDADEIRO ou FALSO. A página lê a planilha ao abrir e ao voltar para a aba depois de 30 segundos. Não renomeie as abas nem mude a ordem das colunas.
+Você pode alterar valores nas abas `Meses`, `Contas`, `Distribuição` e `Categorias`. Nas colunas `Paga` e `Gasta`, use VERDADEIRO ou FALSO. A página lê a planilha ao abrir e ao voltar para a aba depois de 30 segundos. Não renomeie as abas nem mude a ordem das colunas.
 
 ## Atualizar
 

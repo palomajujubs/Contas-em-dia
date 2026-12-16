@@ -5,15 +5,15 @@
  * A chave de acesso fica nas propriedades do script, nunca neste código.
  */
 
-/** Versão lida pela página para saber se este script guarda o que já foi gasto. */
-const VERSAO = 2;
+/** Versão lida pela página. 2: guarda o que já foi gasto. 3: guarda também as categorias e o 13º. */
+const VERSAO = 3;
 
 const ABAS = {
   MESES: {
     nome: 'Meses',
-    colunas: ['Mês', 'Renda', 'Distribuição definida'],
+    colunas: ['Mês', 'Renda', 'Distribuição definida', '13º'],
     texto: [1],
-    dinheiro: [2],
+    dinheiro: [2, 4],
   },
   CONTAS: {
     nome: 'Contas',
@@ -26,6 +26,12 @@ const ABAS = {
     colunas: ['Mês', 'ID', 'Nome', 'Tópico', 'Valor', 'Cor', 'Gasta'],
     texto: [1, 2, 3, 4],
     dinheiro: [5],
+  },
+  CATEGORIAS: {
+    nome: 'Categorias',
+    colunas: ['ID', 'Nome', 'Parte da regra', 'Meta (% da renda)'],
+    texto: [1, 2, 3],
+    dinheiro: [],
   },
 };
 
@@ -58,9 +64,13 @@ function doPost(e) {
     const pedido = JSON.parse(e.postData.contents);
     const chave = PropertiesService.getScriptProperties().getProperty('CHAVE');
     if (!chave || pedido.chave !== chave) return responder_({ ok: false, erro: 'chave' });
-    if (pedido.acao === 'ler') return responder_({ ok: true, versao: VERSAO, meses: lerMeses_() });
+    if (pedido.acao === 'ler') return responder_({ ok: true, versao: VERSAO, categorias: lerCategorias_(), meses: lerMeses_() });
     if (pedido.acao === 'salvar') {
       salvarMes_(pedido.mes, pedido.dados);
+      return responder_({ ok: true, versao: VERSAO });
+    }
+    if (pedido.acao === 'salvarCategorias') {
+      salvarCategorias_(pedido.categorias);
       return responder_({ ok: true, versao: VERSAO });
     }
     return responder_({ ok: false, erro: 'acao' });
@@ -80,6 +90,8 @@ function lerMeses_() {
     const mes = obterMes(id);
     mes.renda = linha[1];
     if (verdadeiro_(linha[2]) && !mes.distribuicao) mes.distribuicao = [];
+    /* Célula vazia significa que o 13º deste mês nunca foi gravado aqui. */
+    if (linha[3] !== '') mes.decimoTerceiro = linha[3];
   });
   linhas_(ABAS.CONTAS).forEach((linha, i) => {
     const id = mesDe_(linha[0]);
@@ -115,12 +127,36 @@ function salvarMes_(mes, dados) {
   trava.waitLock(20000);
   try {
     const distribuicao = Array.isArray(dados.distribuicao) ? dados.distribuicao : null;
-    substituirLinhas_(ABAS.MESES, mes, [[mes, numero_(dados.renda), Boolean(distribuicao)]]);
+    substituirLinhas_(ABAS.MESES, mes, [[mes, numero_(dados.renda), Boolean(distribuicao), numero_(dados.decimoTerceiro)]]);
     substituirLinhas_(ABAS.CONTAS, mes, (dados.contas || []).map((c) => [
       mes, texto_(c.id), texto_(c.nome), texto_(c.topico), numero_(c.valor), c.pago === true,
     ]));
     substituirLinhas_(ABAS.DISTRIBUICAO, mes, (distribuicao || []).map((c) => [
       mes, texto_(c.id), texto_(c.nome), texto_(c.topico), numero_(c.valor), numero_(c.cor), c.gasto === true,
+    ]));
+    SpreadsheetApp.flush();
+  } finally {
+    trava.releaseLock();
+  }
+}
+
+function lerCategorias_() {
+  return linhas_(ABAS.CATEGORIAS)
+    .filter((linha) => String(linha[1]).trim())
+    .map((linha) => ({ id: String(linha[0]), nome: String(linha[1]), parte: String(linha[2]), meta: linha[3] }));
+}
+
+function salvarCategorias_(categorias) {
+  if (!Array.isArray(categorias) || !categorias.length || categorias.length > 60) throw new Error('Categorias inválidas');
+  const trava = LockService.getScriptLock();
+  trava.waitLock(20000);
+  try {
+    const aba = obterAba_(ABAS.CATEGORIAS);
+    const colunas = ABAS.CATEGORIAS.colunas.length;
+    const ultima = aba.getLastRow();
+    if (ultima > 1) aba.getRange(2, 1, ultima - 1, colunas).clearContent();
+    aba.getRange(2, 1, categorias.length, colunas).setValues(categorias.map((c) => [
+      texto_(c.id), texto_(c.nome), texto_(c.parte), numero_(c.meta),
     ]));
     SpreadsheetApp.flush();
   } finally {
